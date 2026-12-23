@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Montclar — Conforto em cada estadia | Centro, Imperatriz - MA</title>
+  <meta name="description" content="Hotel Montclar em Imperatriz - MA. Recepção 24 horas, café da manhã incluso, estacionamento privativo monitorado e reserva direta pelo WhatsApp." />
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo-montclar.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            burgundy: {
+              600: '#8C1D2C',
+              700: '#721623',
+              800: '#58101A',
+              900: '#3B0A11',
+              950: '#24060A',
+            },
+            espresso: {
+              800: '#352019',
+              900: '#23140F',
+            },
+            champagne: '#FBF8F5',
+            goldsoft: '#D4A359',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FBF8F5;
+      color: #23140F;
+    }
+    .hero-scrim {
+      background: linear-gradient(
+        100deg,
+        rgba(36, 6, 10, 0.90) 0%,
+        rgba(59, 10, 17, 0.72) 48%,
+        rgba(35, 20, 15, 0.28) 100%
+      );
+    }
+    .wine-pattern {
+      background-image: radial-gradient(rgba(212, 163, 89, 0.12) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .toast-enter { animation: slideUp 0.25s ease-out forwards; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-burgundy-700 selection:text-white">
+
+  <!-- Faixa Superior Institucional -->
+  <div class="bg-burgundy-950 text-stone-200 text-xs py-2 px-4 border-b border-white/10">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <span class="inline-flex items-center gap-1.5">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-goldsoft"></i>
+          Av. Beira Rio, 840 · Centro · Imperatriz - MA
+        </span>
+        <span class="hidden sm:inline-flex items-center gap-1.5">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-goldsoft"></i>
+          Recepção 24 horas
+        </span>
+      </div>
+      <a href="https://wa.me/5599984731371?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20uma%20reserva%20no%20Hotel%20Montclar." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-semibold text-white hover:text-goldsoft transition-colors">
+        <i data-lucide="phone" class="w-3.5 h-3.5 text-goldsoft"></i>
+        (99) 98473-1371
+      </a>
+    </div>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between">
+      <a href="#inicio" class="flex items-center gap-3 group">
+        <img src="assets/img/logo-montclar.svg" alt="Logo Hotel Montclar" class="w-11 h-11 rounded-full shadow-md ring-2 ring-burgundy-700/15 group-hover:scale-105 transition-transform" />
+        <div class="leading-tight">
+          <span class="block font-serif font-bold text-burgundy-800 text-lg tracking-tight">Hotel Montclar</span>
+          <span class="block text-[11px] uppercase tracking-[0.16em] text-stone-500 font-semibold">Conforto em cada estadia</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-stone-700">
+        <a href="#estrutura" class="hover:text-burgundy-700 transition-colors">O Hotel</a>
+        <a href="#espacos" class="hover:text-burgundy-700 transition-colors">Espaços</a>
+        <a href="#comodidades" class="hover:text-burgundy-700 transition-colors">Serviços</a>
+        <a href="#localizacao" class="hover:text-burgundy-700 transition-colors">Como Chegar</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a href="#reserva" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white text-sm font-semibold transition-all shadow-md shadow-burgundy-700/20">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          Faça sua Reserva
+        </a>
+        <button id="mobileMenuBtn" type="button" aria-label="Abrir menu" aria-expanded="false" class="md:hidden p-2 rounded-lg text-espresso-900 hover:bg-stone-100 transition-colors">
+          <i id="mobileMenuIconOpen" data-lucide="menu" class="w-5 h-5"></i>
+          <i id="mobileMenuIconClose" data-lucide="x" class="w-5 h-5 hidden"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile Minimalista -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-stone-200 bg-white px-5 py-4 space-y-1">
+      <a href="#estrutura" class="mobile-nav-link block py-2.5 text-sm font-medium text-stone-700 hover:text-burgundy-700 border-b border-stone-100">O Hotel</a>
+      <a href="#espacos" class="mobile-nav-link block py-2.5 text-sm font-medium text-stone-700 hover:text-burgundy-700 border-b border-stone-100">Espaços</a>
+      <a href="#comodidades" class="mobile-nav-link block py-2.5 text-sm font-medium text-stone-700 hover:text-burgundy-700 border-b border-stone-100">Serviços</a>
+      <a href="#localizacao" class="mobile-nav-link block py-2.5 text-sm font-medium text-stone-700 hover:text-burgundy-700 border-b border-stone-100">Como Chegar</a>
+      <a href="#reserva" class="mobile-nav-link mt-2 inline-flex w-full items-center justify-center gap-2 py-2.5 rounded-full bg-burgundy-700 text-white text-sm font-semibold">
+        Faça sua Reserva
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Editorial -->
+  <section id="inicio" class="relative overflow-hidden bg-burgundy-950">
+    <img src="assets/img/hotel-fachada.jpg" alt="Fachada do Hotel Montclar ao entardecer" class="absolute inset-0 w-full h-full object-cover object-center" />
+    <div class="hero-scrim absolute inset-0"></div>
+
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-22 sm:pt-24 sm:pb-32">
+      <div class="max-w-xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-burgundy-900/80 border border-goldsoft/40 text-amber-100 text-xs sm:text-sm font-medium backdrop-blur-sm mb-6">
+          <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+          <span><strong>4,9 no Google</strong> · 512 avaliações · Hotel 4 estrelas</span>
+        </div>
+
+        <p class="font-serif italic text-goldsoft text-lg sm:text-xl mb-1.5">Hotel Montclar</p>
+        <h1 class="font-serif text-4xl sm:text-6xl font-bold text-white leading-[1.06] tracking-tight">
+          Conforto em<br />cada estadia.
+        </h1>
+
+        <p class="mt-5 text-base sm:text-lg text-stone-100/90 leading-relaxed">
+          Arquitetura contemporânea, acolhimento genuíno e praticidade na Beira Rio em Imperatriz — ideal para viagens corporativas ou momentos em família.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row gap-3.5">
+          <a href="#reserva" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white font-semibold text-sm sm:text-base transition-all shadow-xl shadow-black/30">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+            Reservar Direto no WhatsApp
+          </a>
+          <a href="#estrutura" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 font-semibold text-sm sm:text-base backdrop-blur-sm transition-all">
+            Conhecer o Hotel
+            <i data-lucide="arrow-down" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Faixa de Credenciais -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 -mt-10 relative z-10">
+    <div class="bg-white rounded-2xl shadow-xl shadow-espresso-900/10 border border-stone-200/80 grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-stone-200/80">
+      <div class="p-5 sm:p-6">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-burgundy-700">Reputação</span>
+        <p class="mt-1 font-serif text-2xl sm:text-3xl font-bold text-espresso-900">4,9 ★</p>
+        <p class="text-xs text-stone-500 mt-0.5">512 avaliações no Google</p>
+      </div>
+      <div class="p-5 sm:p-6">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-burgundy-700">Atendimento</span>
+        <p class="mt-1 font-serif text-2xl sm:text-3xl font-bold text-espresso-900">24 horas</p>
+        <p class="text-xs text-stone-500 mt-0.5">Recepção dia e noite</p>
+      </div>
+      <div class="p-5 sm:p-6">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-burgundy-700">Segurança</span>
+        <p class="mt-1 font-serif text-2xl sm:text-3xl font-bold text-espresso-900">Câmeras 24h</p>
+        <p class="text-xs text-stone-500 mt-0.5">Estacionamento privativo grátis</p>
+      </div>
+      <div class="p-5 sm:p-6">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-burgundy-700">Cortesia</span>
+        <p class="mt-1 font-serif text-2xl sm:text-3xl font-bold text-espresso-900">Café + Wi-Fi</p>
+        <p class="text-xs text-stone-500 mt-0.5">Inclusos na sua diária</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção O Hotel -->
+  <section id="estrutura" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-22">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-6 relative">
+        <div class="rounded-3xl overflow-hidden shadow-2xl shadow-espresso-900/15 border-4 border-white">
+          <img src="assets/img/hotel-recepcao.jpg" alt="Recepção climatizada do Hotel Montclar" class="w-full h-auto object-cover" />
+        </div>
+        <div class="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:right-5 bg-burgundy-800 text-white px-5 py-3.5 rounded-2xl shadow-xl border border-goldsoft/30 flex items-center gap-3">
+          <img src="assets/img/logo-montclar.svg" alt="Brasão Hotel Montclar" class="w-10 h-10 rounded-full ring-2 ring-white/30" />
+          <div>
+            <p class="font-serif font-bold text-sm leading-tight">Acolhimento desde a chegada</p>
+            <p class="text-xs text-amber-100/85">Recepção climatizada e lounge integrado</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 lg:pl-4">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-burgundy-700">Hospede-se com Conforto &amp; Praticidade</span>
+        <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-bold text-espresso-900 leading-tight">
+          Estrutura acolhedora para viagens de trabalho ou em família
+        </h2>
+        <p class="mt-4 text-stone-600 leading-relaxed">
+          Combinamos ambientes tranquilos, iluminação acolhedora e atendimento ágil no centro de Imperatriz — com fácil acesso à Beira Rio, centros empresariais e restaurantes da região.
+        </p>
+
+        <div class="mt-6 space-y-3.5">
+          <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white border border-stone-200/80">
+            <div class="w-9 h-9 rounded-xl bg-burgundy-700/10 text-burgundy-700 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-espresso-900 text-sm">Estacionamento privativo monitorado</h3>
+              <p class="text-xs sm:text-sm text-stone-600">Vagas cobertas para hóspedes com monitoramento por câmeras 24 horas.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white border border-stone-200/80">
+            <div class="w-9 h-9 rounded-xl bg-burgundy-700/10 text-burgundy-700 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="coffee" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-espresso-900 text-sm">Café da manhã artesanal incluso</h3>
+              <p class="text-xs sm:text-sm text-stone-600">Buffet completo com pães frescos, frutas da estação e café especial.</p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white border border-stone-200/80">
+            <div class="w-9 h-9 rounded-xl bg-burgundy-700/10 text-burgundy-700 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="accessibility" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="font-bold text-espresso-900 text-sm">Ambiente acessível e 100% não fumante</h3>
+              <p class="text-xs sm:text-sm text-stone-600">Estrutura planejada para receber todos os hóspedes com autonomia e bem-estar.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Espaços & Acomodações (Galeria Coesa) -->
+  <section id="espacos" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
+    <div class="mb-8">
+      <span class="text-xs font-bold uppercase tracking-[0.2em] text-burgundy-700">Nossos Espaços</span>
+      <h2 class="mt-1.5 font-serif text-3xl sm:text-4xl font-bold text-espresso-900">Ambientes que convidam ao descanso</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <article class="bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-lg transition-shadow">
+        <div class="aspect-[3/2] overflow-hidden">
+          <img src="assets/img/hotel-suite.jpg" alt="Suíte Executiva do Hotel Montclar" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+        </div>
+        <div class="p-5">
+          <h3 class="font-serif font-bold text-lg text-espresso-900">Suíte Executiva</h3>
+          <p class="mt-1 text-sm text-stone-600 leading-relaxed">Acabamento em madeira, climatização silenciosa, enxoval macio e bancada para trabalho.</p>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-lg transition-shadow">
+        <div class="aspect-[3/2] overflow-hidden">
+          <img src="assets/img/hotel-cafe.jpg" alt="Salão de café da manhã do Hotel Montclar" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+        </div>
+        <div class="p-5">
+          <h3 class="font-serif font-bold text-lg text-espresso-900">Salão de Café</h3>
+          <p class="mt-1 text-sm text-stone-600 leading-relaxed">Servido diariamente das 6h às 10h com opções quentes, bolos caseiros e frutas frescas.</p>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-lg transition-shadow">
+        <div class="aspect-[3/2] overflow-hidden">
+          <img src="assets/img/hotel-lounge.jpg" alt="Lounge de convivência do Hotel Montclar" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" loading="lazy" />
+        </div>
+        <div class="p-5">
+          <h3 class="font-serif font-bold text-lg text-espresso-900">Lounge &amp; Convivência</h3>
+          <p class="mt-1 text-sm text-stone-600 leading-relaxed">Espaço tranquilo para leitura, reuniões rápidas ou um café ao fim do dia.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Nossos Serviços (Comodidades Filtráveis) -->
+  <section id="comodidades" class="bg-white border-y border-stone-200/80 py-16 sm:py-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-burgundy-700">Nossos Serviços</span>
+          <h2 class="mt-1.5 font-serif text-3xl sm:text-4xl font-bold text-espresso-900">Tudo pensado para a sua rotina</h2>
+        </div>
+
+        <div id="amenityFilters" class="flex flex-wrap gap-2">
+          <button type="button" data-filter="all" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-burgundy-700 text-white transition-all">Todos</button>
+          <button type="button" data-filter="conforto" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-champagne text-stone-700 border border-stone-200 hover:border-burgundy-700 transition-all">Conforto</button>
+          <button type="button" data-filter="servicos" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-champagne text-stone-700 border border-stone-200 hover:border-burgundy-700 transition-all">Serviços</button>
+          <button type="button" data-filter="familia" class="filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-champagne text-stone-700 border border-stone-200 hover:border-burgundy-700 transition-all">Família &amp; Pet</button>
+        </div>
+      </div>
+
+      <div id="amenitiesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- Informações de Hospedagem & Políticas -->
+  <section id="hospedagem" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+    <div class="bg-espresso-900 text-white rounded-3xl p-6 sm:p-10 wine-pattern relative overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-goldsoft">Informações da Estadia</span>
+          <h2 class="mt-2 font-serif text-3xl font-bold text-white leading-tight">
+            Horários claros e atendimento direto, sem burocracia
+          </h2>
+          <p class="mt-3 text-sm text-stone-300 leading-relaxed">
+            Chegou tarde de viagem ou voo noturno? Nossa recepção funciona 24 horas para receber você com tranquilidade.
+          </p>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-5">
+            <i data-lucide="log-in" class="w-5 h-5 text-goldsoft mb-3"></i>
+            <p class="text-xs uppercase tracking-wider text-stone-300 font-semibold">Check-in</p>
+            <p class="mt-1 font-serif text-2xl font-bold text-white">14:00</p>
+            <p class="text-xs text-stone-300 mt-1">Recepção 24h</p>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-5">
+            <i data-lucide="log-out" class="w-5 h-5 text-goldsoft mb-3"></i>
+            <p class="text-xs uppercase tracking-wider text-stone-300 font-semibold">Check-out</p>
+            <p class="mt-1 font-serif text-2xl font-bold text-white">12:00</p>
+            <p class="text-xs text-stone-300 mt-1">Café da manhã incluso</p>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-5">
+            <i data-lucide="paw-print" class="w-5 h-5 text-goldsoft mb-3"></i>
+            <p class="text-xs uppercase tracking-wider text-stone-300 font-semibold">Pet &amp; Família</p>
+            <p class="mt-1 font-serif text-2xl font-bold text-white">Bem-vindos</p>
+            <p class="text-xs text-stone-300 mt-1">Pet friendly e familiar</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reserva Direta no WhatsApp -->
+  <section id="reserva" class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
+    <div class="bg-white rounded-3xl overflow-hidden shadow-2xl shadow-espresso-900/10 border border-stone-200/80 grid grid-cols-1 lg:grid-cols-12">
+      <div class="lg:col-span-5 p-7 sm:p-10 bg-gradient-to-br from-burgundy-700 via-burgundy-800 to-burgundy-950 text-white flex flex-col justify-between">
+        <div>
+          <img src="assets/img/logo-montclar.svg" alt="Logo Hotel Montclar" class="w-16 h-16 rounded-full ring-4 ring-white/20 shadow-lg mb-5" />
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-goldsoft">Reserva Direta</span>
+          <h2 class="mt-2 font-serif text-3xl font-bold leading-tight">
+            Consulte disponibilidade direto com a recepção
+          </h2>
+          <p class="mt-3 text-sm text-rose-100/90 leading-relaxed">
+            Informe suas datas ao lado e gere automaticamente a mensagem pronta para enviar no WhatsApp oficial do Hotel Montclar — sem taxas de intermediários.
+          </p>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-white/15 space-y-3 text-sm">
+          <div class="flex items-center gap-3">
+            <i data-lucide="phone" class="w-4 h-4 text-goldsoft shrink-0"></i>
+            <span class="font-semibold">(99) 98473-1371</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <i data-lucide="instagram" class="w-4 h-4 text-goldsoft shrink-0"></i>
+            <a href="https://www.instagram.com/hotelmontclar/" target="_blank" rel="noopener noreferrer" class="underline decoration-goldsoft/70 hover:text-goldsoft">@hotelmontclar</a>
+          </div>
+          <div class="flex items-center gap-3">
+            <i data-lucide="map-pin" class="w-4 h-4 text-goldsoft shrink-0"></i>
+            <span>Av. Beira Rio, 840 · Centro · Imperatriz/MA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 p-7 sm:p-10">
+        <form id="bookingForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="checkinInput" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Check-in</label>
+              <input id="checkinInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm text-espresso-900 font-medium focus:outline-none focus:ring-2 focus:ring-burgundy-700" />
+            </div>
+            <div>
+              <label for="checkoutInput" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Check-out</label>
+              <input id="checkoutInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm text-espresso-900 font-medium focus:outline-none focus:ring-2 focus:ring-burgundy-700" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="adultsInput" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Adultos</label>
+              <select id="adultsInput" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm text-espresso-900 font-medium focus:outline-none focus:ring-2 focus:ring-burgundy-700">
+                <option value="1">1 adulto</option>
+                <option value="2" selected>2 adultos</option>
+                <option value="3">3 adultos</option>
+                <option value="4">4 adultos</option>
+              </select>
+            </div>
+            <div>
+              <label for="childrenInput" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Crianças</label>
+              <select id="childrenInput" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm text-espresso-900 font-medium focus:outline-none focus:ring-2 focus:ring-burgundy-700">
+                <option value="0" selected>Nenhuma</option>
+                <option value="1">1 criança</option>
+                <option value="2">2 crianças</option>
+                <option value="3">3 crianças</option>
+              </select>
+            </div>
+            <div class="col-span-2 sm:col-span-1 flex items-end">
+              <label class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-stone-300 cursor-pointer hover:bg-champagne transition-colors">
+                <input id="petInput" type="checkbox" class="w-4 h-4 accent-burgundy-700 rounded" />
+                <span class="text-sm font-medium text-espresso-900">Levo pet</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="guestNameInput" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Seu nome (opcional)</label>
+            <input id="guestNameInput" type="text" placeholder="Ex.: Carlos Eduardo" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm text-espresso-900 focus:outline-none focus:ring-2 focus:ring-burgundy-700" />
+          </div>
+
+          <!-- Prévia da mensagem -->
+          <div class="rounded-2xl bg-champagne border border-stone-200 p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Mensagem para o WhatsApp</span>
+              <span id="nightsBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-burgundy-700/10 text-burgundy-700">1 diária</span>
+            </div>
+            <p id="messagePreview" class="text-sm text-stone-700 leading-relaxed whitespace-pre-line"></p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <a id="whatsappSendBtn" href="https://wa.me/5599984731371" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-all shadow-md">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              Enviar no WhatsApp
+            </a>
+            <button id="copyMessageBtn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-stone-100 hover:bg-stone-200 text-espresso-900 font-semibold text-sm transition-all">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              Copiar Mensagem
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Localização com Minimapa Interativo -->
+  <section id="localizacao" class="bg-white border-t border-stone-200/80 py-14 sm:py-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-6">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-burgundy-700">Localização</span>
+        <h2 class="mt-1.5 font-serif text-2xl sm:text-3xl font-bold text-espresso-900">Av. Beira Rio, 840 — Centro · Imperatriz / MA</h2>
+        <p class="mt-2.5 text-sm text-stone-600 leading-relaxed">
+          Imperatriz - MA, CEP 65900-370 · A poucos passos da Orla da Beira Rio, com estacionamento privativo monitorado 24h.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="https://www.google.com/maps/search/?api=1&query=Av.+Beira+Rio,+840,+Centro,+Imperatriz+-+MA" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-burgundy-700 hover:bg-burgundy-800 text-white text-sm font-semibold transition-all shadow-sm">
+            <i data-lucide="map" class="w-4 h-4"></i>
+            Abrir no Google Maps
+          </a>
+          <button id="copyAddressBtn" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-champagne hover:bg-stone-200/70 border border-stone-200 text-espresso-900 text-sm font-semibold transition-all">
+            <i data-lucide="copy" class="w-4 h-4 text-burgundy-700"></i>
+            Copiar Endereço
+          </button>
+          <a href="https://www.instagram.com/hotelmontclar/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-champagne hover:bg-stone-200/70 border border-stone-200 text-espresso-900 text-sm font-semibold transition-all">
+            <i data-lucide="instagram" class="w-4 h-4 text-burgundy-700"></i>
+            @hotelmontclar
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6">
+        <div class="relative rounded-2xl overflow-hidden border border-stone-200 shadow-lg h-64 sm:h-72 bg-stone-100">
+          <iframe
+            title="Mapa do Hotel Montclar — Centro, Imperatriz - MA"
+            src="https://maps.google.com/maps?q=Av.%20Beira%20Rio,%20840,%20Centro,%20Imperatriz%20-%20MA&t=&z=15&ie=UTF8&iwloc=&output=embed"
+            class="w-full h-full border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Av.+Beira+Rio,+840,+Centro,+Imperatriz+-+MA"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-espresso-900/90 hover:bg-burgundy-700 text-white text-xs font-semibold backdrop-blur-sm shadow-md transition-colors"
+          >
+            <i data-lucide="navigation" class="w-3.5 h-3.5 text-goldsoft"></i>
+            Traçar rota
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé -->
+  <footer class="bg-burgundy-950 text-stone-300 py-8 px-4 text-xs sm:text-sm">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="assets/img/logo-montclar.svg" alt="Logo Hotel Montclar" class="w-9 h-9 rounded-full" />
+        <div>
+          <p class="font-serif font-bold text-white">Hotel Montclar</p>
+          <p class="text-xs text-stone-400">Av. Beira Rio, 840 · Centro · Imperatriz - MA</p>
+        </div>
+      </div>
+      <p class="text-xs text-stone-400">Recepção 24h · WhatsApp (99) 98473-1371</p>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-espresso-900 text-white px-4 py-3 rounded-xl shadow-xl border border-goldsoft/30 text-sm font-medium flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Copiado!</span>
+  </div>
+
+  <script>
+    const AMENITIES = [
+      { title: 'Recepção 24 Horas', desc: 'Atendimento disponível a qualquer hora do dia ou da noite.', category: 'servicos', icon: 'clock' },
+      { title: 'Wi-Fi de Alta Velocidade', desc: 'Conexão rápida e estável em todas as suítes e áreas comuns.', category: 'conforto', icon: 'wifi' },
+      { title: 'Café da Manhã Incluso', desc: 'Buffet completo com pães frescos, frutas e opções quentes todos os dias.', category: 'conforto', icon: 'coffee' },
+      { title: 'Estacionamento Privativo', desc: 'Vagas exclusivas para hóspedes com monitoramento por câmeras 24h.', category: 'servicos', icon: 'car' },
+      { title: 'Suítes Climatizadas', desc: 'Ar-condicionado silencioso em todas as acomodações para noites tranquilas.', category: 'conforto', icon: 'wind' },
+      { title: 'Ambiente Acessível', desc: 'Estrutura planejada para receber todos os hóspedes com conforto e autonomia.', category: 'familia', icon: 'accessibility' },
+      { title: 'Serviço de Lavanderia', desc: 'Praticidade extra para estadias prolongadas e viagens corporativas.', category: 'servicos', icon: 'shirt' },
+      { title: 'Traslado Aeroporto', desc: 'Opção de transporte executivo com conexão ao Aeroporto de Imperatriz.', category: 'servicos', icon: 'plane' },
+      { title: 'Pet Friendly & Familiar', desc: 'Seu pet é bem-vindo em um ambiente familiar e 100% não fumante.', category: 'familia', icon: 'paw-print' },
+    ];
+
+    let activeCategory = 'all';
+
+    function renderAmenities() {
+      const grid = document.getElementById('amenitiesGrid');
+      const items = activeCategory === 'all'
+        ? AMENITIES
+        : AMENITIES.filter((item) => item.category === activeCategory);
+
+      grid.innerHTML = items.map((item) => `
+        <div class="bg-champagne rounded-2xl p-5 border border-stone-200/80 hover:border-burgundy-700/40 hover:shadow-md transition-all">
+          <div class="w-10 h-10 rounded-xl bg-burgundy-700/10 text-burgundy-700 flex items-center justify-center mb-3.5">
+            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-bold text-espresso-900 text-base">${item.title}</h3>
+          <p class="mt-1.5 text-sm text-stone-600 leading-relaxed">${item.desc}</p>
+        </div>
+      `).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      toastText.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('toast-enter');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function formatDateBR(iso) {
+      if (!iso || !iso.includes('-')) return '--/--/----';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function updateBookingMessage() {
+      const checkin = document.getElementById('checkinInput').value;
+      const checkout = document.getElementById('checkoutInput').value;
+      const adults = document.getElementById('adultsInput').value;
+      const children = Number(document.getElementById('childrenInput').value);
+      const hasPet = document.getElementById('petInput').checked;
+      const guestName = document.getElementById('guestNameInput').value.trim();
+
+      let nights = 1;
+      if (checkin && checkout) {
+        const d1 = new Date(`${checkin}T12:00:00`);
+        const d2 = new Date(`${checkout}T12:00:00`);
+        const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        nights = diff > 0 ? diff : 1;
+      }
+
+      document.getElementById('nightsBadge').textContent = nights === 1 ? '1 diária' : `${nights} diárias`;
+
+      const greeting = guestName ? `Olá! Meu nome é ${guestName}.` : 'Olá!';
+      const guestsText = children > 0
+        ? `${adults} adulto(s) e ${children} criança(s)`
+        : `${adults} adulto(s)`;
+      const petLine = hasPet ? '\n• Viajo com pet (pet friendly)' : '';
+
+      const msg = `${greeting} Gostaria de consultar disponibilidade e valor da diária no Hotel Montclar:\n• Entrada: ${formatDateBR(checkin)}\n• Saída: ${formatDateBR(checkout)} (${nights} ${nights === 1 ? 'diária' : 'diárias'})\n• Hóspedes: ${guestsText}${petLine}`;
+
+      document.getElementById('messagePreview').textContent = msg;
+      document.getElementById('whatsappSendBtn').href = `https://wa.me/5599984731371?text=${encodeURIComponent(msg)}`;
+      return msg;
+    }
+
+    function initDates() {
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(today.getDate() + 1);
+      const dayAfter = new Date(today);
+      dayAfter.setDate(today.getDate() + 2);
+
+      const toISO = (d) => d.toISOString().split('T')[0];
+      document.getElementById('checkinInput').value = toISO(tomorrow);
+      document.getElementById('checkoutInput').value = toISO(dayAfter);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDates();
+      renderAmenities();
+      updateBookingMessage();
+      if (window.lucide) window.lucide.createIcons();
+
+      document.getElementById('amenityFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        activeCategory = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          const active = b.dataset.filter === activeCategory;
+          b.className = active
+            ? 'filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-burgundy-700 text-white transition-all'
+            : 'filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-champagne text-stone-700 border border-stone-200 hover:border-burgundy-700 transition-all';
+        });
+        renderAmenities();
+      });
+
+      ['checkinInput', 'checkoutInput', 'adultsInput', 'childrenInput', 'petInput', 'guestNameInput'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateBookingMessage);
+        document.getElementById(id).addEventListener('change', updateBookingMessage);
+      });
+
+      document.getElementById('copyMessageBtn').addEventListener('click', () => {
+        const msg = updateBookingMessage();
+        copyText(msg, 'Mensagem copiada! Agora é só colar no WhatsApp.');
+      });
+
+      document.getElementById('copyAddressBtn').addEventListener('click', () => {
+        copyText('Hotel Montclar — Av. Beira Rio, 840, Centro, Imperatriz - MA, 65900-370', 'Endereço copiado!');
+      });
+
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const iconOpen = document.getElementById('mobileMenuIconOpen');
+      const iconClose = document.getElementById('mobileMenuIconClose');
+
+      function setMenuOpen(open) {
+        mobileMenu.classList.toggle('hidden', !open);
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+        iconOpen.classList.toggle('hidden', open);
+        iconClose.classList.toggle('hidden', !open);
+      }
+
+      mobileMenuBtn.addEventListener('click', () => {
+        setMenuOpen(mobileMenu.classList.contains('hidden'));
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => setMenuOpen(false));
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setMenuOpen(false);
+      });
+    });
+  </script>
+</body>
+</html>
