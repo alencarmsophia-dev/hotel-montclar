@@ -62,6 +62,388 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
+<!-- PM-ENGINE-START -->
+  <style id="pm-engine-css">
+/* ==========================================================================
+   PREMIUM MOTION ENGINE v1.0 — 10 Efeitos de Site Alto Padrão (60 fps)
+   1. Magnetic Button  2. Cursor Spotlight  3. Tilt Card  4. Scroll Reveal
+   5. Sticky Nav       6. Hover Feedback    7. Dropdown   8. Custom Cursor
+   9. Smooth Scrolling 10. Back to Top
+   ========================================================================== */
+:root {
+  --pm-accent: #D4B483;
+  --pm-accent-rgb: 212, 180, 131;
+  --pm-glass-bg: rgba(10, 12, 18, 0.78);
+  --pm-glass-border: rgba(255, 255, 255, 0.10);
+  --pm-dd-bg: rgba(13, 15, 22, 0.94);
+  --pm-dd-text: #F5F2EC;
+  --pm-dd-muted: rgba(245, 242, 236, 0.65);
+  --pm-btt-bg: rgba(14, 16, 24, 0.84);
+  --pm-btt-text: #F5F2EC;
+}
+
+/* 9. Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* 5. Sticky Nav (preserva .site-header.is-light contracor!) */
+header.pm-nav-stuck:not(.is-light) {
+  backdrop-filter: blur(18px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22) !important;
+  transition: padding 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.32s ease,
+              box-shadow 0.32s ease,
+              backdrop-filter 0.32s ease !important;
+}
+header.pm-nav-stuck.is-light {
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  box-shadow: 0 8px 26px rgba(15, 18, 28, 0.08) !important;
+}
+
+/* 1. Magnetic Button */
+.pm-magnetic {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s ease,
+              border-color 0.28s ease,
+              background-color 0.28s ease !important;
+  will-change: transform;
+}
+
+/* 2. Cursor Spotlight */
+.pm-spotlight {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.pm-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--pm-mx, -999px) var(--pm-my, -999px),
+    rgba(var(--pm-accent-rgb), 0.14),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+.pm-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    280px circle at var(--pm-mx, -999px) var(--pm-my, -999px),
+    rgba(var(--pm-accent-rgb), 0.58),
+    transparent 65%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+.pm-spotlight.pm-spot-active::before,
+.pm-spotlight.pm-spot-active::after {
+  opacity: 1;
+}
+
+/* 3. Tilt Card (3D suave) */
+.pm-tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+  will-change: transform;
+}
+.pm-tilt.pm-tilting {
+  transition: transform 0.08s linear, box-shadow 0.25s ease;
+}
+
+/* 4. Scroll Reveal (aparece de baixo, toca 1 vez só) */
+.pm-reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--pm-delay, 0ms);
+}
+.pm-reveal.pm-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 6. Hover Feedback refinado */
+@media (hover: hover) and (pointer: fine) {
+  .pm-hover-btn {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.25s ease,
+                border-color 0.25s ease,
+                filter 0.25s ease;
+  }
+  .pm-hover-btn:hover {
+    box-shadow: 0 10px 26px -8px rgba(var(--pm-accent-rgb), 0.34);
+  }
+  .pm-hover-btn:active {
+    transform: scale(0.975) !important;
+  }
+  .pm-nav-link {
+    position: relative;
+  }
+  .pm-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1.5px;
+    background: var(--pm-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0.9;
+  }
+  .pm-nav-link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* 7. Dropdown Menu animado */
+.pm-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.pm-dd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  padding: 4px 2px;
+  transition: color 0.22s ease, opacity 0.22s ease;
+}
+.pm-dd-trigger svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.78;
+}
+.pm-dropdown.is-open .pm-dd-trigger svg {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+.pm-dd-panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  min-width: 228px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--pm-dd-bg);
+  border: 1px solid rgba(var(--pm-accent-rgb), 0.22);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-50%, -8px, 0) scale(0.97);
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.24s;
+  z-index: 9990;
+}
+.pm-dropdown.is-open .pm-dd-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+.pm-dd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: var(--pm-dd-text) !important;
+  text-decoration: none !important;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none !important;
+  transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+}
+.pm-dd-item small {
+  font-size: 11px;
+  color: var(--pm-dd-muted);
+  font-weight: 400;
+}
+.pm-dd-item:hover {
+  background: rgba(var(--pm-accent-rgb), 0.14);
+  color: var(--pm-accent) !important;
+  transform: translateX(3px);
+}
+.site-header.is-light .pm-dd-panel {
+  background: rgba(252, 250, 246, 0.96);
+  border-color: rgba(20, 20, 24, 0.12);
+  box-shadow: 0 20px 44px rgba(15, 18, 28, 0.14);
+}
+.site-header.is-light .pm-dd-item {
+  color: #16181F !important;
+}
+.site-header.is-light .pm-dd-item small {
+  color: rgba(22, 24, 31, 0.56);
+}
+.site-header.is-light .pm-dd-item:hover {
+  background: rgba(var(--pm-accent-rgb), 0.18);
+  color: #0D0F14 !important;
+}
+
+/* 8. Custom Cursor (desktop fine pointer only) */
+.pm-cursor-ring,
+.pm-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.25s ease, width 0.22s ease, height 0.22s ease,
+              background-color 0.22s ease, border-color 0.22s ease;
+}
+.pm-cursor-ring {
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(var(--pm-accent-rgb), 0.65);
+  background: rgba(var(--pm-accent-rgb), 0.04);
+}
+.pm-cursor-dot {
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--pm-accent);
+}
+.pm-cursor-ring.is-visible,
+.pm-cursor-dot.is-visible {
+  opacity: 1;
+}
+.pm-cursor-ring.is-hover {
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  margin-top: -23px;
+  border-color: rgba(var(--pm-accent-rgb), 0.92);
+  background: rgba(var(--pm-accent-rgb), 0.10);
+}
+.pm-cursor-ring.is-down {
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  background: rgba(var(--pm-accent-rgb), 0.20);
+}
+@media (hover: none), (pointer: coarse) {
+  .pm-cursor-ring,
+  .pm-cursor-dot {
+    display: none !important;
+  }
+}
+
+/* 10. Back to Top com anel de progresso */
+.pm-back-to-top {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--pm-accent-rgb), 0.34);
+  background: var(--pm-btt-bg);
+  color: var(--pm-btt-text);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 9980;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 14px, 0) scale(0.92);
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.3s, border-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  padding: 0;
+}
+.pm-back-to-top.pm-btt-left {
+  right: auto;
+  left: 20px;
+}
+.pm-back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.pm-back-to-top:hover {
+  border-color: var(--pm-accent);
+  box-shadow: 0 12px 30px rgba(var(--pm-accent-rgb), 0.28);
+  transform: translate3d(0, -3px, 0) scale(1.05);
+}
+.pm-back-to-top svg.pm-btt-ring {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.pm-back-to-top svg.pm-btt-ring circle {
+  fill: none;
+  stroke: var(--pm-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 132;
+  stroke-dashoffset: 132;
+  transition: stroke-dashoffset 0.1s linear;
+}
+.pm-back-to-top svg.pm-btt-arrow {
+  width: 18px;
+  height: 18px;
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pm-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .pm-cursor-ring, .pm-cursor-dot { display: none !important; }
+  .pm-tilt, .pm-magnetic { transform: none !important; }
+}
+
+</style>
+  <!-- PM-ENGINE-END -->
 </head>
 <body class="antialiased selection:bg-burgundy-700 selection:text-white">
 
@@ -688,5 +1070,345 @@
       });
     });
   </script>
+<!-- PM-ENGINE-START -->
+  <script>window.__PM_CONFIG__ = {"accent": "#B4834A", "accentRgb": "180, 131, 74", "bttLeft": true, "bttBg": "rgba(255, 255, 255, 0.92)", "bttText": "#1C1917", "ddBg": "rgba(255, 255, 255, 0.96)", "ddText": "#1C1917", "ddMuted": "rgba(28, 25, 23, 0.58)", "dropdown": {"navSelector": "header nav", "label": "Estadia", "items": [{"label": "Hospedagem", "sub": "Suítes & Tarifas", "href": "#hospedagem"}, {"label": "Estrutura", "sub": "Café & Lounge", "href": "#estrutura"}, {"label": "Comodidades", "sub": "Serviços", "href": "#comodidades"}, {"label": "Reservar Direto", "sub": "Sem comissão", "href": "#reserva"}]}};</script>
+  <script id="pm-engine-js">
+/* ==========================================================================
+   PREMIUM MOTION ENGINE v1.0 — 10 Efeitos de Site Alto Padrão (60 fps)
+   ========================================================================== */
+(function initPremiumMotion() {
+  if (window.__PM_ENGINE_INIT__) return;
+  window.__PM_ENGINE_INIT__ = true;
+
+  const run = () => {
+    const cfg = window.__PM_CONFIG__ || {};
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (cfg.accent) document.documentElement.style.setProperty('--pm-accent', cfg.accent);
+    if (cfg.accentRgb) document.documentElement.style.setProperty('--pm-accent-rgb', cfg.accentRgb);
+    if (cfg.bttBg) document.documentElement.style.setProperty('--pm-btt-bg', cfg.bttBg);
+    if (cfg.bttText) document.documentElement.style.setProperty('--pm-btt-text', cfg.bttText);
+    if (cfg.ddBg) document.documentElement.style.setProperty('--pm-dd-bg', cfg.ddBg);
+    if (cfg.ddText) document.documentElement.style.setProperty('--pm-dd-text', cfg.ddText);
+    if (cfg.ddMuted) document.documentElement.style.setProperty('--pm-dd-muted', cfg.ddMuted);
+
+    /* ----------------------------------------------------------------------
+       5. STICKY NAV (vidro fosco + compactação suave ao rolar)
+       ---------------------------------------------------------------------- */
+    const header = document.querySelector('header.site-header, header#siteHeader, header#site-header, header');
+    const onScrollNav = () => {
+      if (!header) return;
+      if (window.scrollY > 28) header.classList.add('pm-nav-stuck');
+      else header.classList.remove('pm-nav-stuck');
+    };
+    window.addEventListener('scroll', onScrollNav, { passive: true });
+    onScrollNav();
+
+    /* ----------------------------------------------------------------------
+       7. DROPDOWN MENU (menu animado no cabeçalho desktop)
+       ---------------------------------------------------------------------- */
+    if (cfg.dropdown && Array.isArray(cfg.dropdown.items) && cfg.dropdown.items.length) {
+      const nav = document.querySelector(cfg.dropdown.navSelector || 'header nav');
+      if (nav && !nav.querySelector('.pm-dropdown')) {
+        const wrap = document.createElement('div');
+        wrap.className = 'pm-dropdown';
+        const itemsHtml = cfg.dropdown.items.map((it) => {
+          const ext = it.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+          const sub = it.sub ? `<small>${it.sub}</small>` : '';
+          return `<a class="pm-dd-item" href="${it.href}"${ext}><span>${it.label}</span>${sub}</a>`;
+        }).join('');
+        wrap.innerHTML = `
+          <button type="button" class="pm-dd-trigger" aria-expanded="false" aria-haspopup="true">
+            <span>${cfg.dropdown.label || 'Explorar'}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="pm-dd-panel" role="menu">${itemsHtml}</div>
+        `;
+        if (cfg.dropdown.prepend && nav.firstChild) nav.insertBefore(wrap, nav.firstChild);
+        else nav.appendChild(wrap);
+
+        const trigger = wrap.querySelector('.pm-dd-trigger');
+        let closeTimer = null;
+        const setOpen = (open) => {
+          clearTimeout(closeTimer);
+          wrap.classList.toggle('is-open', open);
+          trigger.setAttribute('aria-expanded', String(open));
+        };
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setOpen(!wrap.classList.contains('is-open'));
+        });
+        if (finePointer) {
+          wrap.addEventListener('mouseenter', () => setOpen(true));
+          wrap.addEventListener('mouseleave', () => {
+            closeTimer = setTimeout(() => setOpen(false), 160);
+          });
+        }
+        wrap.querySelectorAll('.pm-dd-item').forEach((a) => {
+          a.addEventListener('click', () => setOpen(false));
+        });
+        document.addEventListener('click', (e) => {
+          if (!wrap.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') setOpen(false);
+        });
+      }
+    }
+
+    /* ----------------------------------------------------------------------
+       9. SMOOTH SCROLLING (âncoras com compensação da altura do header)
+       ---------------------------------------------------------------------- */
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+      const hash = link.getAttribute('href');
+      if (!hash || hash === '#' || hash.length < 2) return;
+      let target = null;
+      try { target = document.querySelector(hash); } catch (_) {}
+      if (!target) return;
+      e.preventDefault();
+      const offset = header ? Math.min(header.offsetHeight + 14, 110) : 76;
+      const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+      window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+    });
+
+    /* ----------------------------------------------------------------------
+       10. BACK TO TOP (botão flutuante com anel de progresso de rolagem)
+       ---------------------------------------------------------------------- */
+    if (!document.querySelector('.pm-back-to-top, #back-to-top, #back-to-top-btn')) {
+      const btt = document.createElement('button');
+      btt.type = 'button';
+      btt.className = 'pm-back-to-top' + (cfg.bttLeft ? ' pm-btt-left' : '');
+      btt.setAttribute('aria-label', 'Voltar ao topo');
+      btt.title = 'Voltar ao topo';
+      btt.innerHTML = `
+        <svg class="pm-btt-ring" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="21"/></svg>
+        <svg class="pm-btt-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+      `;
+      document.body.appendChild(btt);
+      const circle = btt.querySelector('circle');
+      const circumference = 2 * Math.PI * 21;
+      if (circle) {
+        circle.style.strokeDasharray = String(circumference);
+        circle.style.strokeDashoffset = String(circumference);
+      }
+      const updateBtt = () => {
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(1, Math.max(0, y / docH));
+        btt.classList.toggle('is-visible', y > 340);
+        if (circle) circle.style.strokeDashoffset = String(circumference * (1 - pct));
+      };
+      window.addEventListener('scroll', updateBtt, { passive: true });
+      updateBtt();
+      btt.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      });
+    }
+
+    /* ----------------------------------------------------------------------
+       4. SCROLL REVEAL (toca 1 vez só + fail-safe para nunca travar oculto)
+       ---------------------------------------------------------------------- */
+    if (!reduced) {
+      const revealCandidates = document.querySelectorAll(
+        'section > div > h2, section .section-head, section .card, section article, ' +
+        '.project-card, .auto-card, .s-metric, .method-item, .plan-card, .feature-card, ' +
+        '.product-card, .suite-card, .dish-card, .protocol-card, .residence-card, .area-card, .review-card'
+      );
+      const toObserve = [];
+      revealCandidates.forEach((el, idx) => {
+        if (el.closest('header, footer, .preloader, .modal-overlay, [hidden], .hero-section, #hero, #topo > section:first-of-type')) return;
+        if (el.hasAttribute('data-reveal') || el.classList.contains('reveal') || el.classList.contains('pm-reveal')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.92) return;
+        el.classList.add('pm-reveal');
+        el.style.setProperty('--pm-delay', `${(idx % 4) * 55}ms`);
+        toObserve.push(el);
+      });
+
+      if (toObserve.length && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('pm-revealed');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+        toObserve.forEach((el) => io.observe(el));
+
+        // Fail-safe: garante visibilidade caso o usuário role muito rápido
+        window.addEventListener('scroll', () => {
+          const vh = window.innerHeight;
+          toObserve.forEach((el) => {
+            if (!el.classList.contains('pm-revealed') && el.getBoundingClientRect().top < vh + 40) {
+              el.classList.add('pm-revealed');
+              io.unobserve(el);
+            }
+          });
+        }, { passive: true });
+      } else {
+        toObserve.forEach((el) => el.classList.add('pm-revealed'));
+      }
+    }
+
+    /* ----------------------------------------------------------------------
+       6. HOVER FEEDBACK em links do nav e botões
+       ---------------------------------------------------------------------- */
+    document.querySelectorAll('header nav a').forEach((a) => a.classList.add('pm-nav-link'));
+    document.querySelectorAll(
+      '.btn-primary, .btn-header-cta, .btn-surubim, .btn-dark-solid, .btn-cta, ' +
+      '.btn--primary, .cta-primary, a[href*="wa.me"], button[type="submit"]'
+    ).forEach((btn) => {
+      if (!btn.closest('.pm-back-to-top')) btn.classList.add('pm-hover-btn');
+    });
+
+    if (!finePointer || reduced) return;
+
+    /* ----------------------------------------------------------------------
+       1. MAGNETIC BUTTON (atração suave para o mouse no CTA)
+       ---------------------------------------------------------------------- */
+    const attachMagnetic = (root = document) => {
+      const btns = root.querySelectorAll(
+        '.btn-primary, .btn-header-cta, .btn-surubim, .btn-dark-solid, .magnetic, ' +
+        '.btn-cta, .btn--primary, .cta-primary, [data-pm-magnetic]'
+      );
+      btns.forEach((btn) => {
+        if (btn.dataset.pmMagBound) return;
+        btn.dataset.pmMagBound = '1';
+        btn.classList.add('pm-magnetic');
+        btn.addEventListener('pointermove', (e) => {
+          const r = btn.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+          const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+          const tx = Math.max(-8, Math.min(8, dx * 7));
+          const ty = Math.max(-6, Math.min(6, dy * 5));
+          btn.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+        });
+        btn.addEventListener('pointerleave', () => {
+          btn.style.transform = '';
+        });
+      });
+    };
+    attachMagnetic();
+
+    /* ----------------------------------------------------------------------
+       2. CURSOR SPOTLIGHT + 3. TILT CARD (luz no cursor + inclinação 3D)
+       ---------------------------------------------------------------------- */
+    const CARD_SELECTOR = [
+      '.project-card', '.auto-card', '.s-metric', '.method-item', '.scope-box',
+      '.creator-card', '.plan-card', '.feature-card', '.device-card', '.card',
+      '.product-card', '.p-card', '.suite-card', '.dish-card', '.protocol-card',
+      '.residence-card', '.area-card', '.review-card', '.bento-card', '.stat-card',
+      '.diff-card', '.trust-card', '[data-pm-card]'
+    ].join(', ');
+
+    const attachCards = (root = document) => {
+      root.querySelectorAll(CARD_SELECTOR).forEach((card) => {
+        if (card.dataset.pmCardBound) return;
+        if (card.closest('.modal-overlay, #spatialMainCard, .spatial-scene')) return;
+        card.dataset.pmCardBound = '1';
+        card.classList.add('pm-spotlight');
+
+        const allowTilt = !card.matches('.scope-box, .creator-card') && card.offsetWidth > 0 && card.offsetWidth < 760;
+        if (allowTilt) card.classList.add('pm-tilt');
+
+        card.addEventListener('pointerenter', () => {
+          card.classList.add('pm-spot-active');
+          if (allowTilt) card.classList.add('pm-tilting');
+        });
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          const x = e.clientX - r.left;
+          const y = e.clientY - r.top;
+          card.style.setProperty('--pm-mx', `${x.toFixed(1)}px`);
+          card.style.setProperty('--pm-my', `${y.toFixed(1)}px`);
+          if (allowTilt) {
+            const rx = (((y / r.height) - 0.5) * -7).toFixed(2);
+            const ry = (((x / r.width) - 0.5) * 8).toFixed(2);
+            card.style.transform = `perspective(950px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -3px, 0)`;
+          }
+        });
+        card.addEventListener('pointerleave', () => {
+          card.classList.remove('pm-spot-active', 'pm-tilting');
+          if (allowTilt) card.style.transform = '';
+        });
+      });
+    };
+    attachCards();
+
+    // Observa cards renderizados dinamicamente (filtros / vitrine JS / Supabase)
+    if ('MutationObserver' in window) {
+      let moTimer = null;
+      const mo = new MutationObserver(() => {
+        clearTimeout(moTimer);
+        moTimer = setTimeout(() => {
+          attachCards();
+          attachMagnetic();
+        }, 120);
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+
+    /* ----------------------------------------------------------------------
+       8. CUSTOM CURSOR (anel magnético sutil 60 fps em desktop)
+       ---------------------------------------------------------------------- */
+    const ring = document.createElement('div');
+    const dot = document.createElement('div');
+    ring.className = 'pm-cursor-ring';
+    dot.className = 'pm-cursor-dot';
+    ring.setAttribute('aria-hidden', 'true');
+    dot.setAttribute('aria-hidden', 'true');
+    document.body.append(ring, dot);
+
+    let mx = -100, my = -100, rx = -100, ry = -100;
+    let rafId = null;
+    const renderCursor = () => {
+      rx += (mx - rx) * 0.18;
+      ry += (my - ry) * 0.18;
+      ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+      dot.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
+      if (Math.abs(mx - rx) > 0.2 || Math.abs(my - ry) > 0.2) {
+        rafId = requestAnimationFrame(renderCursor);
+      } else {
+        rafId = null;
+      }
+    };
+
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX;
+      my = e.clientY;
+      ring.classList.add('is-visible');
+      dot.classList.add('is-visible');
+      const interactive = e.target.closest('a, button, [role="button"], .pm-spotlight, .pm-dd-trigger');
+      const isInput = e.target.closest('input, textarea, select');
+      ring.classList.toggle('is-hover', Boolean(interactive) && !isInput);
+      if (isInput) {
+        ring.classList.remove('is-visible');
+        dot.classList.remove('is-visible');
+      }
+      if (!rafId) rafId = requestAnimationFrame(renderCursor);
+    }, { passive: true });
+
+    document.addEventListener('pointerdown', () => ring.classList.add('is-down'));
+    document.addEventListener('pointerup', () => ring.classList.remove('is-down'));
+    document.addEventListener('mouseleave', () => {
+      ring.classList.remove('is-visible');
+      dot.classList.remove('is-visible');
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+})();
+
+</script>
+  <!-- PM-ENGINE-END -->
 </body>
 </html>
