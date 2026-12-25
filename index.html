@@ -65,20 +65,21 @@
 <!-- PM-ENGINE-START -->
   <style id="pm-engine-css">
 /* ==========================================================================
-   PREMIUM MOTION ENGINE v1.0 — 10 Efeitos de Site Alto Padrão (60 fps)
-   1. Magnetic Button  2. Cursor Spotlight  3. Tilt Card  4. Scroll Reveal
-   5. Sticky Nav       6. Hover Feedback    7. Dropdown   8. Custom Cursor
-   9. Smooth Scrolling 10. Back to Top
+   PREMIUM MOTION ENGINE v2.0 — Desktop & Mobile 60 fps
+   1. Magnetic Button + Tap Ripple   2. Cursor & Touch Spotlight + Scroll Glow
+   3. 3D Tilt Card (Mouse + Touch)   4. Scroll Reveal em Cascata (1x)
+   5. Sticky Glass Nav + Progresso   6. Hover & Touch Spring Feedback
+   7. Dropdown (Desktop + Mobile)    8. Custom Cursor (Desktop)
+   9. Smooth Scrolling              10. Back to Top com Anel de Progresso
    ========================================================================== */
 :root {
   --pm-accent: #D4B483;
   --pm-accent-rgb: 212, 180, 131;
   --pm-glass-bg: rgba(10, 12, 18, 0.78);
-  --pm-glass-border: rgba(255, 255, 255, 0.10);
-  --pm-dd-bg: rgba(13, 15, 22, 0.94);
+  --pm-dd-bg: rgba(13, 15, 22, 0.95);
   --pm-dd-text: #F5F2EC;
   --pm-dd-muted: rgba(245, 242, 236, 0.65);
-  --pm-btt-bg: rgba(14, 16, 24, 0.84);
+  --pm-btt-bg: rgba(14, 16, 24, 0.86);
   --pm-btt-text: #F5F2EC;
 }
 
@@ -87,11 +88,11 @@ html {
   scroll-behavior: smooth;
 }
 
-/* 5. Sticky Nav (preserva .site-header.is-light contracor!) */
+/* 5. Sticky Glass Nav + Hairline Progress Bar (preserva .is-light contracor) */
 header.pm-nav-stuck:not(.is-light) {
   backdrop-filter: blur(18px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.24) !important;
   transition: padding 0.32s cubic-bezier(0.22, 1, 0.36, 1),
               background-color 0.32s ease,
               box-shadow 0.32s ease,
@@ -102,21 +103,55 @@ header.pm-nav-stuck.is-light {
   -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
   box-shadow: 0 8px 26px rgba(15, 18, 28, 0.08) !important;
 }
+.pm-scroll-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(var(--pm-accent-rgb), 0.35), var(--pm-accent));
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 99995;
+  pointer-events: none;
+  will-change: transform;
+}
 
-/* 1. Magnetic Button */
+/* 1. Magnetic Button + Mobile Tap Light Ripple & Spring Press */
 .pm-magnetic {
+  position: relative;
+  overflow: hidden;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 0.28s ease,
               border-color 0.28s ease,
               background-color 0.28s ease !important;
   will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-magnetic.pm-pressed {
+  transform: scale(0.965) !important;
+  box-shadow: 0 4px 18px rgba(var(--pm-accent-rgb), 0.32) !important;
+}
+.pm-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(var(--pm-accent-rgb), 0.26) 55%, transparent 72%);
+  transform: scale(0);
+  animation: pmRippleAnim 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+  z-index: 4;
+}
+@keyframes pmRippleAnim {
+  0% { transform: scale(0); opacity: 0.9; }
+  100% { transform: scale(2.8); opacity: 0; }
 }
 
-/* 2. Cursor Spotlight */
+/* 2. Cursor & Touch Spotlight + Mobile Viewport-Center Ambient Glow */
 .pm-spotlight {
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
 }
 .pm-spotlight::before {
   content: "";
@@ -124,12 +159,12 @@ header.pm-nav-stuck.is-light {
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    420px circle at var(--pm-mx, -999px) var(--pm-my, -999px),
+    420px circle at var(--pm-mx, 50%) var(--pm-my, 35%),
     rgba(var(--pm-accent-rgb), 0.14),
     transparent 62%
   );
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.42s ease;
   pointer-events: none;
   z-index: 2;
 }
@@ -140,16 +175,16 @@ header.pm-nav-stuck.is-light {
   border-radius: inherit;
   padding: 1px;
   background: radial-gradient(
-    280px circle at var(--pm-mx, -999px) var(--pm-my, -999px),
-    rgba(var(--pm-accent-rgb), 0.58),
-    transparent 65%
+    280px circle at var(--pm-mx, 50%) var(--pm-my, 35%),
+    rgba(var(--pm-accent-rgb), 0.56),
+    transparent 66%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.42s ease;
   pointer-events: none;
   z-index: 3;
 }
@@ -157,43 +192,57 @@ header.pm-nav-stuck.is-light {
 .pm-spotlight.pm-spot-active::after {
   opacity: 1;
 }
+.pm-spotlight.pm-in-focus::before {
+  opacity: 0.72;
+}
+.pm-spotlight.pm-in-focus::after {
+  opacity: 0.85;
+}
 
-/* 3. Tilt Card (3D suave) */
+/* 3. Tilt Card (3D suave no Mouse E no Toque Mobile) */
 .pm-tilt {
   transform-style: preserve-3d;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.36s ease;
   will-change: transform;
 }
 .pm-tilt.pm-tilting {
-  transition: transform 0.08s linear, box-shadow 0.25s ease;
+  transition: transform 0.08s linear, box-shadow 0.22s ease;
+}
+@media (hover: none), (pointer: coarse) {
+  .pm-tilt.pm-in-focus {
+    transform: perspective(950px) translate3d(0, -3px, 0) scale(1.008);
+    box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.34),
+                0 0 0 1px rgba(var(--pm-accent-rgb), 0.16);
+  }
 }
 
-/* 4. Scroll Reveal (aparece de baixo, toca 1 vez só) */
+/* 4. Scroll Reveal em Cascata (Desktop + Mobile, toca 1 vez só) */
 .pm-reveal {
   opacity: 0;
-  transform: translate3d(0, 26px, 0);
+  transform: translate3d(0, 26px, 0) scale(0.985);
   transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--pm-delay, 0ms);
 }
 .pm-reveal.pm-revealed {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* 6. Hover Feedback refinado */
+/* 6. Hover & Touch Feedback refinado */
+.pm-hover-btn {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.25s ease,
+              border-color 0.25s ease,
+              filter 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-hover-btn:active {
+  transform: scale(0.97) !important;
+}
 @media (hover: hover) and (pointer: fine) {
-  .pm-hover-btn {
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.25s ease,
-                border-color 0.25s ease,
-                filter 0.25s ease;
-  }
   .pm-hover-btn:hover {
-    box-shadow: 0 10px 26px -8px rgba(var(--pm-accent-rgb), 0.34);
-  }
-  .pm-hover-btn:active {
-    transform: scale(0.975) !important;
+    box-shadow: 0 10px 26px -8px rgba(var(--pm-accent-rgb), 0.36);
   }
   .pm-nav-link {
     position: relative;
@@ -216,7 +265,7 @@ header.pm-nav-stuck.is-light {
   }
 }
 
-/* 7. Dropdown Menu animado */
+/* 7A. Dropdown Menu animado (Desktop) */
 .pm-dropdown {
   position: relative;
   display: inline-flex;
@@ -239,7 +288,7 @@ header.pm-nav-stuck.is-light {
 .pm-dd-trigger svg {
   width: 13px;
   height: 13px;
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   opacity: 0.78;
 }
 .pm-dropdown.is-open .pm-dd-trigger svg {
@@ -250,14 +299,14 @@ header.pm-nav-stuck.is-light {
   position: absolute;
   top: calc(100% + 14px);
   left: 50%;
-  min-width: 228px;
+  min-width: 232px;
   padding: 8px;
   border-radius: 14px;
   background: var(--pm-dd-bg);
-  border: 1px solid rgba(var(--pm-accent-rgb), 0.22);
+  border: 1px solid rgba(var(--pm-accent-rgb), 0.24);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.40), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -310,12 +359,81 @@ header.pm-nav-stuck.is-light {
 .site-header.is-light .pm-dd-item small {
   color: rgba(22, 24, 31, 0.56);
 }
-.site-header.is-light .pm-dd-item:hover {
-  background: rgba(var(--pm-accent-rgb), 0.18);
-  color: #0D0F14 !important;
+
+/* 7B. Dropdown Accordion animado dentro do Menu Mobile */
+.pm-mob-dd {
+  margin-top: 8px;
+  border-top: 1px solid rgba(var(--pm-accent-rgb), 0.16);
+  padding-top: 8px;
+  width: 100%;
+}
+.pm-mob-dd-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(var(--pm-accent-rgb), 0.08);
+  border: 1px solid rgba(var(--pm-accent-rgb), 0.22);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pm-mob-dd-trigger svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+.pm-mob-dd.is-open .pm-mob-dd-trigger svg {
+  transform: rotate(180deg);
+}
+.pm-mob-dd-list {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+  opacity: 0;
+}
+.pm-mob-dd.is-open .pm-mob-dd-list {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.pm-mob-dd-inner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
+}
+.pm-mob-dd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.9;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+.pm-mob-dd-item small {
+  font-size: 11px;
+  opacity: 0.62;
+}
+.pm-mob-dd-item:active {
+  background: rgba(var(--pm-accent-rgb), 0.16);
+  transform: translateX(3px);
 }
 
-/* 8. Custom Cursor (desktop fine pointer only) */
+/* 8. Custom Cursor (desktop mouse only) */
 .pm-cursor-ring,
 .pm-cursor-dot {
   position: fixed;
@@ -371,7 +489,7 @@ header.pm-nav-stuck.is-light {
   }
 }
 
-/* 10. Back to Top com anel de progresso */
+/* 10. Back to Top com anel de progresso (Desktop + Mobile) */
 .pm-back-to-top {
   position: fixed;
   bottom: 22px;
@@ -379,7 +497,7 @@ header.pm-nav-stuck.is-light {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  border: 1px solid rgba(var(--pm-accent-rgb), 0.34);
+  border: 1px solid rgba(var(--pm-accent-rgb), 0.36);
   background: var(--pm-btt-bg);
   color: var(--pm-btt-text);
   backdrop-filter: blur(14px);
@@ -394,12 +512,13 @@ header.pm-nav-stuck.is-light {
   transform: translate3d(0, 14px, 0) scale(0.92);
   transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
               visibility 0.3s, border-color 0.25s ease, box-shadow 0.25s ease;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30);
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 .pm-back-to-top.pm-btt-left {
   right: auto;
-  left: 20px;
+  left: 18px;
 }
 .pm-back-to-top.is-visible {
   opacity: 1;
@@ -410,6 +529,9 @@ header.pm-nav-stuck.is-light {
   border-color: var(--pm-accent);
   box-shadow: 0 12px 30px rgba(var(--pm-accent-rgb), 0.28);
   transform: translate3d(0, -3px, 0) scale(1.05);
+}
+.pm-back-to-top:active {
+  transform: scale(0.92);
 }
 .pm-back-to-top svg.pm-btt-ring {
   position: absolute;
@@ -1071,10 +1193,10 @@ header.pm-nav-stuck.is-light {
     });
   </script>
 <!-- PM-ENGINE-START -->
-  <script>window.__PM_CONFIG__ = {"accent": "#B4834A", "accentRgb": "180, 131, 74", "bttLeft": true, "bttBg": "rgba(255, 255, 255, 0.92)", "bttText": "#1C1917", "ddBg": "rgba(255, 255, 255, 0.96)", "ddText": "#1C1917", "ddMuted": "rgba(28, 25, 23, 0.58)", "dropdown": {"navSelector": "header nav", "label": "Estadia", "items": [{"label": "Hospedagem", "sub": "Suítes & Tarifas", "href": "#hospedagem"}, {"label": "Estrutura", "sub": "Café & Lounge", "href": "#estrutura"}, {"label": "Comodidades", "sub": "Serviços", "href": "#comodidades"}, {"label": "Reservar Direto", "sub": "Sem comissão", "href": "#reserva"}]}};</script>
+  <script>window.__PM_CONFIG__ = {"accent": "#B4834A", "accentRgb": "180, 131, 74", "bttLeft": true, "bttBg": "rgba(255, 255, 255, 0.92)", "bttText": "#1C1917", "ddBg": "rgba(255, 255, 255, 0.96)", "ddText": "#1C1917", "ddMuted": "rgba(28, 25, 23, 0.58)", "dropdown": {"navSelector": "header nav", "mobileSelector": "#mobileMenu", "label": "Estadia", "items": [{"label": "Hospedagem", "sub": "Suítes & Tarifas", "href": "#hospedagem"}, {"label": "Estrutura", "sub": "Café & Lounge", "href": "#estrutura"}, {"label": "Comodidades", "sub": "Serviços", "href": "#comodidades"}, {"label": "Reservar Direto", "sub": "Sem comissão", "href": "#reserva"}]}};</script>
   <script id="pm-engine-js">
 /* ==========================================================================
-   PREMIUM MOTION ENGINE v1.0 — 10 Efeitos de Site Alto Padrão (60 fps)
+   PREMIUM MOTION ENGINE v2.0 — Desktop & Mobile (60 fps)
    ========================================================================== */
 (function initPremiumMotion() {
   if (window.__PM_ENGINE_INIT__) return;
@@ -1084,6 +1206,7 @@ header.pm-nav-stuck.is-light {
     const cfg = window.__PM_CONFIG__ || {};
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const isTouch = !finePointer;
 
     if (cfg.accent) document.documentElement.style.setProperty('--pm-accent', cfg.accent);
     if (cfg.accentRgb) document.documentElement.style.setProperty('--pm-accent-rgb', cfg.accentRgb);
@@ -1094,21 +1217,36 @@ header.pm-nav-stuck.is-light {
     if (cfg.ddMuted) document.documentElement.style.setProperty('--pm-dd-muted', cfg.ddMuted);
 
     /* ----------------------------------------------------------------------
-       5. STICKY NAV (vidro fosco + compactação suave ao rolar)
+       5. STICKY GLASS NAV + BARRA DE PROGRESSO NO TOPO (Desktop + Mobile)
        ---------------------------------------------------------------------- */
     const header = document.querySelector('header.site-header, header#siteHeader, header#site-header, header');
-    const onScrollNav = () => {
-      if (!header) return;
-      if (window.scrollY > 28) header.classList.add('pm-nav-stuck');
-      else header.classList.remove('pm-nav-stuck');
+    let progressBar = null;
+    if (!document.querySelector('.scroll-progress, #scrollProgressBar')) {
+      progressBar = document.createElement('div');
+      progressBar.className = 'pm-scroll-bar';
+      progressBar.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(progressBar);
+    }
+
+    const onScrollTop = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (header) {
+        if (y > 24) header.classList.add('pm-nav-stuck');
+        else header.classList.remove('pm-nav-stuck');
+      }
+      if (progressBar) {
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, y / docH)).toFixed(4)})`;
+      }
     };
-    window.addEventListener('scroll', onScrollNav, { passive: true });
-    onScrollNav();
+    window.addEventListener('scroll', onScrollTop, { passive: true });
+    onScrollTop();
 
     /* ----------------------------------------------------------------------
-       7. DROPDOWN MENU (menu animado no cabeçalho desktop)
+       7. DROPDOWN MENU ANIMADO (DESKTOP + ACCORDION NO MENU MOBILE)
        ---------------------------------------------------------------------- */
     if (cfg.dropdown && Array.isArray(cfg.dropdown.items) && cfg.dropdown.items.length) {
+      // 7A. Desktop dropdown
       const nav = document.querySelector(cfg.dropdown.navSelector || 'header nav');
       if (nav && !nav.querySelector('.pm-dropdown')) {
         const wrap = document.createElement('div');
@@ -1125,8 +1263,7 @@ header.pm-nav-stuck.is-light {
           </button>
           <div class="pm-dd-panel" role="menu">${itemsHtml}</div>
         `;
-        if (cfg.dropdown.prepend && nav.firstChild) nav.insertBefore(wrap, nav.firstChild);
-        else nav.appendChild(wrap);
+        nav.appendChild(wrap);
 
         const trigger = wrap.querySelector('.pm-dd-trigger');
         let closeTimer = null;
@@ -1155,10 +1292,43 @@ header.pm-nav-stuck.is-light {
           if (e.key === 'Escape') setOpen(false);
         });
       }
+
+      // 7B. Mobile accordion dropdown dentro do menu mobile (quando existir)
+      const mobileMenu = document.querySelector(
+        cfg.dropdown.mobileSelector ||
+        '#mobileMenu, #mobile-menu, .mobile-menu, .mobile-drawer__nav, .sheet-nav, .drawer-nav'
+      );
+      if (mobileMenu && !mobileMenu.querySelector('.pm-mob-dd')) {
+        const mobWrap = document.createElement('div');
+        mobWrap.className = 'pm-mob-dd';
+        const mobItems = cfg.dropdown.items.map((it) => {
+          const ext = it.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+          const sub = it.sub ? `<small>${it.sub}</small>` : '';
+          return `<a class="pm-mob-dd-item" href="${it.href}"${ext}><span>${it.label}</span>${sub}</a>`;
+        }).join('');
+        mobWrap.innerHTML = `
+          <button type="button" class="pm-mob-dd-trigger" aria-expanded="false">
+            <span>${cfg.dropdown.label || 'Explorar'}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="pm-mob-dd-list"><div class="pm-mob-dd-inner">${mobItems}</div></div>
+        `;
+        const foot = mobileMenu.querySelector('.mobile-menu-foot');
+        if (foot && foot.parentNode === mobileMenu) mobileMenu.insertBefore(mobWrap, foot);
+        else mobileMenu.appendChild(mobWrap);
+
+        const mTrig = mobWrap.querySelector('.pm-mob-dd-trigger');
+        mTrig.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const open = !mobWrap.classList.contains('is-open');
+          mobWrap.classList.toggle('is-open', open);
+          mTrig.setAttribute('aria-expanded', String(open));
+        });
+      }
     }
 
     /* ----------------------------------------------------------------------
-       9. SMOOTH SCROLLING (âncoras com compensação da altura do header)
+       9. SMOOTH SCROLLING (Âncoras com compensação do Header)
        ---------------------------------------------------------------------- */
     document.addEventListener('click', (e) => {
       const link = e.target.closest('a[href^="#"]');
@@ -1175,7 +1345,7 @@ header.pm-nav-stuck.is-light {
     });
 
     /* ----------------------------------------------------------------------
-       10. BACK TO TOP (botão flutuante com anel de progresso de rolagem)
+       10. BACK TO TOP COM ANEL DE PROGRESSO (Desktop + Mobile, sem duplicar)
        ---------------------------------------------------------------------- */
     if (!document.querySelector('.pm-back-to-top, #back-to-top, #back-to-top-btn')) {
       const btt = document.createElement('button');
@@ -1198,7 +1368,7 @@ header.pm-nav-stuck.is-light {
         const y = window.scrollY || document.documentElement.scrollTop || 0;
         const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         const pct = Math.min(1, Math.max(0, y / docH));
-        btt.classList.toggle('is-visible', y > 340);
+        btt.classList.toggle('is-visible', y > 320);
         if (circle) circle.style.strokeDashoffset = String(circumference * (1 - pct));
       };
       window.addEventListener('scroll', updateBtt, { passive: true });
@@ -1209,7 +1379,7 @@ header.pm-nav-stuck.is-light {
     }
 
     /* ----------------------------------------------------------------------
-       4. SCROLL REVEAL (toca 1 vez só + fail-safe para nunca travar oculto)
+       4. SCROLL REVEAL EM CASCATA (Desktop + Mobile, toca 1 vez só + fail-safe)
        ---------------------------------------------------------------------- */
     if (!reduced) {
       const revealCandidates = document.querySelectorAll(
@@ -1236,10 +1406,9 @@ header.pm-nav-stuck.is-light {
               io.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+        }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
         toObserve.forEach((el) => io.observe(el));
 
-        // Fail-safe: garante visibilidade caso o usuário role muito rápido
         window.addEventListener('scroll', () => {
           const vh = window.innerHeight;
           toObserve.forEach((el) => {
@@ -1255,47 +1424,65 @@ header.pm-nav-stuck.is-light {
     }
 
     /* ----------------------------------------------------------------------
-       6. HOVER FEEDBACK em links do nav e botões
+       1 & 6. MAGNETIC BUTTON (Desktop) + TAP LIGHT RIPPLE & SPRING (Mobile)
        ---------------------------------------------------------------------- */
     document.querySelectorAll('header nav a').forEach((a) => a.classList.add('pm-nav-link'));
-    document.querySelectorAll(
-      '.btn-primary, .btn-header-cta, .btn-surubim, .btn-dark-solid, .btn-cta, ' +
-      '.btn--primary, .cta-primary, a[href*="wa.me"], button[type="submit"]'
-    ).forEach((btn) => {
-      if (!btn.closest('.pm-back-to-top')) btn.classList.add('pm-hover-btn');
-    });
 
-    if (!finePointer || reduced) return;
+    const spawnRipple = (btn, clientX, clientY) => {
+      if (reduced) return;
+      const r = btn.getBoundingClientRect();
+      const size = Math.max(r.width, r.height) * 0.9;
+      const span = document.createElement('span');
+      span.className = 'pm-ripple';
+      span.style.width = `${size}px`;
+      span.style.height = `${size}px`;
+      span.style.left = `${(clientX - r.left) - size / 2}px`;
+      span.style.top = `${(clientY - r.top) - size / 2}px`;
+      btn.appendChild(span);
+      setTimeout(() => span.remove(), 650);
+    };
 
-    /* ----------------------------------------------------------------------
-       1. MAGNETIC BUTTON (atração suave para o mouse no CTA)
-       ---------------------------------------------------------------------- */
     const attachMagnetic = (root = document) => {
       const btns = root.querySelectorAll(
         '.btn-primary, .btn-header-cta, .btn-surubim, .btn-dark-solid, .magnetic, ' +
-        '.btn-cta, .btn--primary, .cta-primary, [data-pm-magnetic]'
+        '.btn-cta, .btn--primary, .cta-primary, a[href*="wa.me"], button[type="submit"], [data-pm-magnetic]'
       );
       btns.forEach((btn) => {
-        if (btn.dataset.pmMagBound) return;
+        if (btn.dataset.pmMagBound || btn.closest('.pm-back-to-top')) return;
         btn.dataset.pmMagBound = '1';
-        btn.classList.add('pm-magnetic');
-        btn.addEventListener('pointermove', (e) => {
-          const r = btn.getBoundingClientRect();
-          const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-          const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-          const tx = Math.max(-8, Math.min(8, dx * 7));
-          const ty = Math.max(-6, Math.min(6, dy * 5));
-          btn.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+        btn.classList.add('pm-magnetic', 'pm-hover-btn');
+
+        // Tap ripple & spring press (funciona no celular e no desktop!)
+        btn.addEventListener('pointerdown', (e) => {
+          btn.classList.add('pm-pressed');
+          spawnRipple(btn, e.clientX, e.clientY);
         });
+        const release = () => btn.classList.remove('pm-pressed');
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointercancel', release);
         btn.addEventListener('pointerleave', () => {
+          release();
           btn.style.transform = '';
         });
+
+        // Atração magnética no mouse (desktop)
+        if (finePointer && !reduced) {
+          btn.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            const r = btn.getBoundingClientRect();
+            const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+            const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+            const tx = Math.max(-8, Math.min(8, dx * 7));
+            const ty = Math.max(-6, Math.min(6, dy * 5));
+            btn.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+          });
+        }
       });
     };
     attachMagnetic();
 
     /* ----------------------------------------------------------------------
-       2. CURSOR SPOTLIGHT + 3. TILT CARD (luz no cursor + inclinação 3D)
+       2 & 3. CURSOR / TOUCH SPOTLIGHT + 3D TILT CARD (DESKTOP + CELULAR)
        ---------------------------------------------------------------------- */
     const CARD_SELECTOR = [
       '.project-card', '.auto-card', '.s-metric', '.method-item', '.scope-box',
@@ -1304,6 +1491,8 @@ header.pm-nav-stuck.is-light {
       '.residence-card', '.area-card', '.review-card', '.bento-card', '.stat-card',
       '.diff-card', '.trust-card', '[data-pm-card]'
     ].join(', ');
+
+    const trackedMobileCards = new Set();
 
     const attachCards = (root = document) => {
       root.querySelectorAll(CARD_SELECTOR).forEach((card) => {
@@ -1314,32 +1503,104 @@ header.pm-nav-stuck.is-light {
 
         const allowTilt = !card.matches('.scope-box, .creator-card') && card.offsetWidth > 0 && card.offsetWidth < 760;
         if (allowTilt) card.classList.add('pm-tilt');
+        if (isTouch) trackedMobileCards.add(card);
 
-        card.addEventListener('pointerenter', () => {
-          card.classList.add('pm-spot-active');
-          if (allowTilt) card.classList.add('pm-tilting');
-        });
-        card.addEventListener('pointermove', (e) => {
+        const applyTiltAndLight = (clientX, clientY, strength = 1) => {
           const r = card.getBoundingClientRect();
-          const x = e.clientX - r.left;
-          const y = e.clientY - r.top;
+          if (!r.width || !r.height) return;
+          const x = clientX - r.left;
+          const y = clientY - r.top;
           card.style.setProperty('--pm-mx', `${x.toFixed(1)}px`);
           card.style.setProperty('--pm-my', `${y.toFixed(1)}px`);
-          if (allowTilt) {
-            const rx = (((y / r.height) - 0.5) * -7).toFixed(2);
-            const ry = (((x / r.width) - 0.5) * 8).toFixed(2);
+          if (allowTilt && !reduced) {
+            const rx = (((y / r.height) - 0.5) * -7 * strength).toFixed(2);
+            const ry = (((x / r.width) - 0.5) * 8 * strength).toFixed(2);
             card.style.transform = `perspective(950px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -3px, 0)`;
           }
+        };
+
+        // Desktop mouse
+        if (finePointer) {
+          card.addEventListener('pointerenter', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            card.classList.add('pm-spot-active');
+            if (allowTilt) card.classList.add('pm-tilting');
+          });
+          card.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            applyTiltAndLight(e.clientX, e.clientY, 1);
+          });
+          card.addEventListener('pointerleave', () => {
+            card.classList.remove('pm-spot-active', 'pm-tilting');
+            if (allowTilt) card.style.transform = '';
+          });
+        }
+
+        // Mobile touch spotlight + 3D tilt responsivo ao toque
+        card.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse') return;
+          card.classList.add('pm-spot-active');
+          if (allowTilt) card.classList.add('pm-tilting');
+          applyTiltAndLight(e.clientX, e.clientY, 0.75);
         });
-        card.addEventListener('pointerleave', () => {
-          card.classList.remove('pm-spot-active', 'pm-tilting');
+        card.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'mouse' || !card.classList.contains('pm-spot-active')) return;
+          applyTiltAndLight(e.clientX, e.clientY, 0.75);
+        });
+        const endTouch = (e) => {
+          if (e && e.pointerType === 'mouse') return;
+          card.classList.remove('pm-tilting');
           if (allowTilt) card.style.transform = '';
-        });
+          setTimeout(() => card.classList.remove('pm-spot-active'), 260);
+        };
+        card.addEventListener('pointerup', endTouch);
+        card.addEventListener('pointercancel', endTouch);
       });
     };
     attachCards();
 
-    // Observa cards renderizados dinamicamente (filtros / vitrine JS / Supabase)
+    // Mobile Scroll-Driven Ambient Spotlight & Depth Focus (60 fps via rAF)
+    if (isTouch && !reduced) {
+      let scrollRaf = null;
+      const updateMobileFocus = () => {
+        scrollRaf = null;
+        const vh = window.innerHeight;
+        const centerY = vh * 0.48;
+        let bestCard = null;
+        let bestDist = Infinity;
+
+        trackedMobileCards.forEach((card) => {
+          const r = card.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > vh || r.width === 0) {
+            card.classList.remove('pm-in-focus');
+            return;
+          }
+          const cy = r.top + r.height * 0.5;
+          const dist = Math.abs(cy - centerY);
+          // Varredura suave da luz conforme o card cruza a tela
+          const prog = Math.min(1, Math.max(0, 1 - (r.top / vh)));
+          if (!card.classList.contains('pm-spot-active')) {
+            card.style.setProperty('--pm-mx', `${(20 + prog * 60).toFixed(1)}%`);
+            card.style.setProperty('--pm-my', `${(18 + prog * 54).toFixed(1)}%`);
+          }
+          if (dist < bestDist && dist < vh * 0.34) {
+            bestDist = dist;
+            bestCard = card;
+          }
+        });
+
+        trackedMobileCards.forEach((card) => {
+          card.classList.toggle('pm-in-focus', card === bestCard);
+        });
+      };
+
+      window.addEventListener('scroll', () => {
+        if (!scrollRaf) scrollRaf = requestAnimationFrame(updateMobileFocus);
+      }, { passive: true });
+      setTimeout(updateMobileFocus, 450);
+    }
+
+    // Re-anexa em cards renderizados dinamicamente (filtros / vitrine JS / Supabase)
     if ('MutationObserver' in window) {
       let moTimer = null;
       const mo = new MutationObserver(() => {
@@ -1355,50 +1616,52 @@ header.pm-nav-stuck.is-light {
     /* ----------------------------------------------------------------------
        8. CUSTOM CURSOR (anel magnético sutil 60 fps em desktop)
        ---------------------------------------------------------------------- */
-    const ring = document.createElement('div');
-    const dot = document.createElement('div');
-    ring.className = 'pm-cursor-ring';
-    dot.className = 'pm-cursor-dot';
-    ring.setAttribute('aria-hidden', 'true');
-    dot.setAttribute('aria-hidden', 'true');
-    document.body.append(ring, dot);
+    if (finePointer && !reduced) {
+      const ring = document.createElement('div');
+      const dot = document.createElement('div');
+      ring.className = 'pm-cursor-ring';
+      dot.className = 'pm-cursor-dot';
+      ring.setAttribute('aria-hidden', 'true');
+      dot.setAttribute('aria-hidden', 'true');
+      document.body.append(ring, dot);
 
-    let mx = -100, my = -100, rx = -100, ry = -100;
-    let rafId = null;
-    const renderCursor = () => {
-      rx += (mx - rx) * 0.18;
-      ry += (my - ry) * 0.18;
-      ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
-      dot.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
-      if (Math.abs(mx - rx) > 0.2 || Math.abs(my - ry) > 0.2) {
-        rafId = requestAnimationFrame(renderCursor);
-      } else {
-        rafId = null;
-      }
-    };
+      let mx = -100, my = -100, rx = -100, ry = -100;
+      let rafId = null;
+      const renderCursor = () => {
+        rx += (mx - rx) * 0.18;
+        ry += (my - ry) * 0.18;
+        ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+        dot.style.transform = `translate3d(${mx.toFixed(1)}px, ${my.toFixed(1)}px, 0)`;
+        if (Math.abs(mx - rx) > 0.2 || Math.abs(my - ry) > 0.2) {
+          rafId = requestAnimationFrame(renderCursor);
+        } else {
+          rafId = null;
+        }
+      };
 
-    document.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      mx = e.clientX;
-      my = e.clientY;
-      ring.classList.add('is-visible');
-      dot.classList.add('is-visible');
-      const interactive = e.target.closest('a, button, [role="button"], .pm-spotlight, .pm-dd-trigger');
-      const isInput = e.target.closest('input, textarea, select');
-      ring.classList.toggle('is-hover', Boolean(interactive) && !isInput);
-      if (isInput) {
+      document.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        mx = e.clientX;
+        my = e.clientY;
+        ring.classList.add('is-visible');
+        dot.classList.add('is-visible');
+        const interactive = e.target.closest('a, button, [role="button"], .pm-spotlight, .pm-dd-trigger');
+        const isInput = e.target.closest('input, textarea, select');
+        ring.classList.toggle('is-hover', Boolean(interactive) && !isInput);
+        if (isInput) {
+          ring.classList.remove('is-visible');
+          dot.classList.remove('is-visible');
+        }
+        if (!rafId) rafId = requestAnimationFrame(renderCursor);
+      }, { passive: true });
+
+      document.addEventListener('pointerdown', () => ring.classList.add('is-down'));
+      document.addEventListener('pointerup', () => ring.classList.remove('is-down'));
+      document.addEventListener('mouseleave', () => {
         ring.classList.remove('is-visible');
         dot.classList.remove('is-visible');
-      }
-      if (!rafId) rafId = requestAnimationFrame(renderCursor);
-    }, { passive: true });
-
-    document.addEventListener('pointerdown', () => ring.classList.add('is-down'));
-    document.addEventListener('pointerup', () => ring.classList.remove('is-down'));
-    document.addEventListener('mouseleave', () => {
-      ring.classList.remove('is-visible');
-      dot.classList.remove('is-visible');
-    });
+      });
+    }
   };
 
   if (document.readyState === 'loading') {
