@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #141312;
+  --foreground: #F3EBE0;
+  --primary: #C9A468;
+  --primary-foreground: #141312;
+  --secondary: #721623;
+  --secondary-foreground: #F3EBE0;
+  --muted: #1D1C1A;
+  --muted-foreground: rgba(243, 235, 224, 0.64);
+  --accent: rgba(201, 164, 104, 0.16);
+  --accent-foreground: #F3EBE0;
+  --border: rgba(243, 235, 224, 0.14);
+  --destructive: #C9A468;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #141312;
+  color: #F3EBE0;
+  font-family: "Albert Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: #141312;
+  color: #F3EBE0;
+  overflow-x: clip;
+}
+
+.wine-pattern {
+  background-image: radial-gradient(rgba(201, 164, 104, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
