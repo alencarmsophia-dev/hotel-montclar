@@ -72,8 +72,8 @@ const STYLES = `
     inset 0 1px 1px var(--pill-highlight),
     inset 0 -1px 2px var(--pill-inset-shadow);
   border: 1px solid var(--pill-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -118,6 +118,7 @@ const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
 
     useEffect(() => {
       if (typeof window === "undefined") return;
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
       const element = localRef.current;
       if (!element) return;
 
@@ -205,6 +206,7 @@ export function CinematicFooter({
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!wrapperRef.current) return;
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -255,48 +257,48 @@ export function CinematicFooter({
 
       <div
         ref={wrapperRef}
-        className="relative h-screen w-full"
+        className="relative md:h-screen w-full"
         style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
       >
-        <footer className="fixed bottom-0 left-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-background text-foreground cinematic-footer-wrapper">
-          <div className="footer-aurora absolute left-1/2 top-1/2 h-[60vh] w-[80vw] -translate-x-1/2 -translate-y-1/2 animate-footer-breathe rounded-[50%] blur-[80px] pointer-events-none z-0" />
+        <footer className="relative md:fixed md:bottom-0 md:left-0 flex min-h-[540px] md:h-screen w-full flex-col justify-between overflow-hidden bg-background text-foreground cinematic-footer-wrapper">
+          <div className="footer-aurora hidden md:block absolute left-1/2 top-1/2 h-[60vh] w-[80vw] -translate-x-1/2 -translate-y-1/2 animate-footer-breathe rounded-[50%] blur-[80px] pointer-events-none z-0" />
           <div className="footer-bg-grid absolute inset-0 z-0 pointer-events-none" />
 
           <div
             ref={giantTextRef}
-            className="footer-giant-bg-text absolute -bottom-[4vh] left-1/2 -translate-x-1/2 whitespace-nowrap z-0 pointer-events-none select-none font-serif"
+            className="footer-giant-bg-text absolute -bottom-[2vh] md:-bottom-[4vh] left-1/2 -translate-x-1/2 whitespace-nowrap z-0 pointer-events-none select-none font-serif"
           >
             MONTCLAR
           </div>
 
           {/* 1. Diagonal Sleek Marquee */}
-          <div className="absolute top-12 left-0 w-full overflow-hidden border-y border-border/50 bg-background/60 backdrop-blur-md py-4 z-10 -rotate-2 scale-110 shadow-2xl">
-            <div className="flex w-max animate-footer-scroll-marquee text-xs md:text-sm font-bold tracking-[0.3em] text-muted-foreground uppercase">
+          <div className="relative md:absolute md:top-12 left-0 w-full overflow-hidden border-y border-border/50 bg-background/60 backdrop-blur-md py-3.5 md:py-4 z-10 md:-rotate-2 md:scale-110 shadow-2xl mt-4 md:mt-0">
+            <div className="flex w-max animate-footer-scroll-marquee text-[11px] md:text-sm font-bold tracking-[0.28em] text-muted-foreground uppercase">
               <MarqueeItem />
               <MarqueeItem />
             </div>
           </div>
 
           {/* 2. Main Center Content */}
-          <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 mt-20 w-full max-w-5xl mx-auto">
-            <p className="text-[11px] uppercase tracking-[0.26em] text-[#C9A468] mb-4 text-center">
+          <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 sm:px-6 py-14 md:py-0 md:mt-20 w-full max-w-5xl mx-auto">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-[#C9A468] mb-3.5 text-center">
               Av. Beira Rio, 840 · Centro · Imperatriz – MA · CEP 65900-370
             </p>
             <h2
               ref={headingRef}
-              className="font-serif text-4xl sm:text-6xl md:text-8xl font-normal footer-text-glow tracking-tight mb-10 text-center"
+              className="font-serif text-4xl sm:text-6xl md:text-8xl font-normal footer-text-glow tracking-tight mb-8 md:mb-10 text-center"
             >
               Conforto que <em className="italic">permanece.</em>
             </h2>
 
-            <div ref={linksRef} className="flex flex-col items-center gap-4 w-full">
+            <div ref={linksRef} className="flex flex-col items-center gap-3.5 md:gap-4 w-full">
               <div className="flex flex-wrap justify-center gap-3 sm:gap-4 w-full">
                 <MagneticButton
                   as="a"
                   href="https://wa.me/5599984731371?text=Ol%C3%A1%20Hotel%20Montclar!%20Gostaria%20de%20consultar%20disponibilidade%20e%20tarifas."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="footer-glass-pill px-7 md:px-10 py-4 rounded-full text-foreground font-semibold text-xs sm:text-sm md:text-base flex items-center gap-3"
+                  className="footer-glass-pill px-6 md:px-10 py-3.5 md:py-4 rounded-full text-foreground font-semibold text-xs sm:text-sm md:text-base flex items-center gap-3"
                 >
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.85)]" />
                   WhatsApp · (99) 98473-1371
@@ -307,7 +309,7 @@ export function CinematicFooter({
                     as="button"
                     type="button"
                     onClick={onBookClick}
-                    className="footer-glass-pill px-7 md:px-10 py-4 rounded-full text-[#E8D2A6] font-semibold text-xs sm:text-sm md:text-base flex items-center gap-2"
+                    className="footer-glass-pill px-6 md:px-10 py-3.5 md:py-4 rounded-full text-[#E8D2A6] font-semibold text-xs sm:text-sm md:text-base flex items-center gap-2"
                   >
                     Montar Reserva Agora ↗
                   </MagneticButton>

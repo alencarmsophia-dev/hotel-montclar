@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, type Variants } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type Variants } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -9,16 +9,18 @@ import {
   CalendarRange,
   DoorOpen,
   MapPin,
+  Star,
   UtensilsCrossed,
   Volume2,
   VolumeX,
   Waves,
 } from "lucide-react";
+import { LiquidButton, MetalButton } from "@/components/ui/liquid-glass-button";
 
-/* Original 21st.dev #01 ArrivalPalaceScroll engine — adapted for Hotel Montclar (Imperatriz – MA).
-   24 fps frame-accurate scroll scrubbing, monotone cubic TRAVEL curve, hardware-accelerated
-   H.264/WebM dual-resolution video, Web Audio API spatial ambient soundscape, film grain canvas,
-   cursor-tracking circular CTA button, and scroll-parallax room showcase. */
+/* Original 21st.dev #01 ArrivalPalaceScroll engine — Desktop (>= 768px) runs the 100% original
+   24 fps scroll-scrubbed film + Web Audio API ambient engine + cursor-tracking circular CTA.
+   Mobile (< 768px) mounts a dedicated, zero-video-download 60 fps vertical editorial hero using
+   Hotel Montclar's real high-resolution photography with zero aspect-ratio distortion. */
 
 const FILM_WEBM_LARGE =
   "https://cdn.21st.dev/assets/mirror/34/3498d12907e4dfba681c054a5aaebc46deed0fa51e9cc58adbfd7d96e86c425d.webm";
@@ -60,6 +62,27 @@ const GATE =
 const NAV = { brand: "Hotel Montclar", number: "/ 01", place: "Imperatriz · MA" };
 
 const STATEMENT = ["Alguns lugares", "foram feitos para", "desacelerar você."];
+
+const MOBILE_SLIDES = [
+  {
+    id: "fachada",
+    label: "Fachada",
+    image: "/assets/img/hotel-fachada.jpg",
+    caption: "Av. Beira Rio, 840 · Estacionamento privativo 24h",
+  },
+  {
+    id: "suite",
+    label: "Suíte",
+    image: "/assets/img/hotel-suite.jpg",
+    caption: "Suíte Executiva · Climatização silenciosa e enxoval macio",
+  },
+  {
+    id: "recepcao",
+    label: "Recepção",
+    image: "/assets/img/hotel-recepcao.jpg",
+    caption: "Recepção presencial 24 horas · Check-in ágil",
+  },
+] as const;
 
 const FACTS = [
   { title: "Localização", value: "Av. Beira Rio, 840 · Centro", Icon: MapPin },
@@ -106,8 +129,6 @@ const ROOMS = [
 const FPS = 24;
 const FRAMES = 191;
 
-/* Monotone cubic Hermite curve mapping scroll progress [0..1] to film progress [0..1].
-   Camera slows while reading headlines and glides briskly through transitions. */
 const TRAVEL_KNOTS: ReadonlyArray<readonly [number, number]> = [
   [0.0, 0.0],
   [0.14, 0.06],
@@ -184,6 +205,24 @@ function band(x: number, in0: number, in1: number, out0: number, out1: number) {
   return smoothstep(in0, in1, x) * (1 - smoothstep(out0, out1, x));
 }
 
+function useIsDesktop() {
+  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(min-width: 768px)").matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = () => setIsDesktop(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  return isDesktop;
+}
+
 const ARRIVAL_STYLES = `
 @keyframes arrival-spin {
   from { transform: rotate(0deg); }
@@ -208,20 +247,22 @@ const ARRIVAL_STYLES = `
 `;
 
 const revealVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
   },
 };
 
 function RoomCard({
   room,
   index,
+  isDesktop,
 }: {
   room: (typeof ROOMS)[number];
   index: number;
+  isDesktop: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -229,7 +270,11 @@ function RoomCard({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [-18, 18]);
+  const y = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reduce || !isDesktop ? [0, 0] : [-18, 18]
+  );
   const Icon = room.Icon;
 
   return (
@@ -238,20 +283,20 @@ function RoomCard({
       variants={revealVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ delay: index * 0.1 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ delay: index * 0.08 }}
       className="group flex flex-col"
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-[#1b1917] border border-[#f3ebe0]/10">
+      <div className="relative aspect-[4/3] md:aspect-[4/5] w-full overflow-hidden rounded-xl md:rounded-sm bg-[#1b1917] border border-[#f3ebe0]/10">
         <motion.img
           src={room.image}
           alt={room.alt}
           style={{ y }}
           loading="lazy"
-          className="h-[114%] w-full -mt-[7%] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          className="h-full md:h-[114%] w-full md:-mt-[7%] object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141312]/70 via-transparent to-transparent" />
-        <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-[#f3ebe0]/20 bg-[#141312]/65 px-3 py-1.5 backdrop-blur-md">
+        <div className="absolute bottom-3.5 left-3.5 flex items-center gap-2 rounded-full border border-[#f3ebe0]/20 bg-[#141312]/70 px-3 py-1.5 backdrop-blur-md">
           <Icon className="h-3.5 w-3.5 text-[#C9A468]" strokeWidth={1.5} />
           <span className="text-[11px] uppercase tracking-[0.2em] text-[#f3ebe0]/90">
             0{index + 1}
@@ -259,11 +304,148 @@ function RoomCard({
         </div>
       </div>
 
-      <h3 className="mt-5 font-serif text-2xl font-normal tracking-tight text-[#f3ebe0]">
+      <h3 className="mt-4 md:mt-5 font-serif text-2xl font-normal tracking-tight text-[#f3ebe0]">
         {room.name}
       </h3>
-      <p className="mt-2 text-sm leading-relaxed text-[#f3ebe0]/65">{room.note}</p>
+      <p className="mt-1.5 md:mt-2 text-sm leading-relaxed text-[#f3ebe0]/65">
+        {room.note}
+      </p>
     </motion.article>
+  );
+}
+
+/* Dedicated ultra-light 60 fps Mobile Hero (< 768px) — zero video bytes downloaded,
+   crisp real Montclar photos framed cleanly for portrait screens. */
+function MobileMontclarHero({ onBookClick }: { onBookClick: () => void }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const current = MOBILE_SLIDES[activeIdx];
+
+  const scrollToAmbientes = () => {
+    const el = document.getElementById("ambientes");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <section
+      id="top"
+      aria-label="Hotel Montclar — Imperatriz, MA"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#141312] px-5 pt-24 pb-10"
+    >
+      {/* Subtle warm radial glow (lightweight CSS, no heavy blur filter) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 18%, rgba(114, 22, 35, 0.28) 0%, rgba(201, 164, 104, 0.08) 38%, rgba(20, 19, 18, 0) 70%)",
+        }}
+      />
+
+      <div className="relative z-10 flex flex-col">
+        {/* Top credential pill */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="inline-flex w-fit items-center gap-2 rounded-full border border-[#C9A468]/40 bg-[#1B1917]/90 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.2em] text-[#E8D2A6]"
+        >
+          <Star className="h-3.5 w-3.5 fill-[#C9A468] text-[#C9A468]" />
+          <span>4,9 no Google · Imperatriz – MA</span>
+        </motion.div>
+
+        {/* Crisp headline */}
+        <motion.h1
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.08 }}
+          className="mt-4 font-serif text-[2.65rem] leading-[1.02] font-normal tracking-tight text-[#F3EBE0]"
+        >
+          Conforto em cada <em className="italic text-[#E8D2A6]">estadia.</em>
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.14 }}
+          className="mt-3 text-sm leading-relaxed text-[#F3EBE0]/72"
+        >
+          Av. Beira Rio, 840 · Hotel 4 estrelas com café da manhã incluso,
+          recepção 24h e estacionamento privativo grátis.
+        </motion.p>
+
+        {/* Native 4:3 framed real Montclar photo showcase — zero awkward crop */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.2 }}
+          className="mt-6"
+        >
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#C9A468]/30 bg-[#1B1917] shadow-[0_20px_50px_rgba(0,0,0,0.65)]">
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={current.id}
+                src={current.image}
+                alt={current.caption}
+                initial={{ opacity: 0, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+                className="h-full w-full object-cover object-center"
+              />
+            </AnimatePresence>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#141312]/90 via-[#141312]/35 to-transparent px-4 pt-10 pb-3.5">
+              <p className="text-xs font-medium text-[#F3EBE0]/95">
+                {current.caption}
+              </p>
+            </div>
+          </div>
+
+          {/* Interactive photo pills */}
+          <div className="mt-3 flex items-center gap-2">
+            {MOBILE_SLIDES.map((slide, idx) => {
+              const active = idx === activeIdx;
+              return (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  className={`flex-1 rounded-full py-2 text-[11px] font-medium uppercase tracking-[0.18em] transition ${
+                    active
+                      ? "border border-[#C9A468]/70 bg-[#721623] text-[#F3EBE0]"
+                      : "border border-[#F3EBE0]/12 bg-[#1B1917] text-[#F3EBE0]/65"
+                  }`}
+                >
+                  {slide.label}
+                </button>
+              );
+            })}
+          </div>
+        </motion.div>
+
+        {/* Primary & secondary CTAs visible right on first screen */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.28 }}
+          className="mt-6 flex flex-col gap-3"
+        >
+          <MetalButton
+            variant="gold"
+            onClick={onBookClick}
+            className="w-full justify-center py-3.5 text-sm font-semibold"
+          >
+            Consultar Tarifas e Reservar
+          </MetalButton>
+
+          <LiquidButton
+            onClick={scrollToAmbientes}
+            className="w-full text-xs uppercase tracking-[0.2em] text-[#F3EBE0]"
+          >
+            Conhecer Suítes e Espaços
+          </LiquidButton>
+        </motion.div>
+      </div>
+    </section>
   );
 }
 
@@ -280,10 +462,15 @@ interface AudioEngine {
   disposed: boolean;
 }
 
-export function ArrivalPalaceScroll({
+/* 100% Original 21st.dev #01 ArrivalPalaceScroll — mounted ONLY on Desktop (>= 768px) */
+function DesktopPalaceStage({
   onBookClick,
+  soundOn,
+  audioRef,
 }: {
-  onBookClick?: () => void;
+  onBookClick: () => void;
+  soundOn: boolean;
+  audioRef: React.MutableRefObject<AudioEngine | null>;
 }) {
   const reduceMotion = useReducedMotion();
   const circleId = useId();
@@ -303,21 +490,6 @@ export function ArrivalPalaceScroll({
   const ctaArrowRef = useRef<HTMLSpanElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
 
-  const [soundOn, setSoundOn] = useState(false);
-  const [soundLoading, setSoundLoading] = useState(false);
-  const audioRef = useRef<AudioEngine | null>(null);
-  const progressRef = useRef(0);
-
-  const scrollToReserve = useCallback(() => {
-    if (onBookClick) {
-      onBookClick();
-      return;
-    }
-    const el = document.getElementById("reserva");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  }, [onBookClick]);
-
-  /* Film grain canvas — rendered once on an offscreen tile and subtly jittered */
   useEffect(() => {
     const canvas = grainRef.current;
     if (!canvas) return;
@@ -340,7 +512,374 @@ export function ArrivalPalaceScroll({
     ctx.putImageData(img, 0, 0);
   }, []);
 
-  /* Web Audio API spatial ambient soundscape (fetched only when user enables sound) */
+  useEffect(() => {
+    const stage = stageRef.current;
+    const video = videoRef.current;
+    if (!stage || !video) return;
+
+    let rafId = 0;
+    let eased = 0;
+    let lastRequestedFrame = -1;
+    let seeking = false;
+    let pendingTime: number | null = null;
+    let arrowX = 0;
+    let arrowY = 0;
+    let targetArrowX = 0;
+    let targetArrowY = 0;
+
+    const onSeeked = () => {
+      seeking = false;
+      if (pendingTime !== null && video.readyState >= 1) {
+        const next = pendingTime;
+        pendingTime = null;
+        seeking = true;
+        video.currentTime = next;
+      }
+    };
+    video.addEventListener("seeked", onSeeked);
+
+    const requestSeek = (filmProgress: number) => {
+      if (video.readyState < 1 || !video.duration || !Number.isFinite(video.duration)) {
+        return;
+      }
+      const totalFrames = Math.max(1, Math.round(video.duration * FPS) || FRAMES);
+      const frameIndex = clamp(
+        Math.round(filmProgress * (totalFrames - 1)),
+        0,
+        totalFrames - 1
+      );
+      if (frameIndex === lastRequestedFrame) return;
+      lastRequestedFrame = frameIndex;
+      const targetTime = Math.min(
+        video.duration - 0.001,
+        (frameIndex + 0.5) / FPS
+      );
+      if (seeking) {
+        pendingTime = targetTime;
+      } else {
+        seeking = true;
+        video.currentTime = targetTime;
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const btn = ctaBtnRef.current;
+      if (!btn) return;
+      const r = btn.getBoundingClientRect();
+      const dx = clamp((e.clientX - (r.left + r.width / 2)) / 140, -1, 1);
+      const dy = clamp((e.clientY - (r.top + r.height / 2)) / 140, -1, 1);
+      targetArrowX = dx * 9;
+      targetArrowY = dy * 9;
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    const tick = () => {
+      const rect = stage.getBoundingClientRect();
+      const maxScroll = Math.max(1, stage.offsetHeight - window.innerHeight);
+      const raw = clamp(-rect.top / maxScroll, 0, 1);
+
+      if (reduceMotion) {
+        eased = raw;
+      } else {
+        eased += (raw - eased) * 0.125;
+        if (Math.abs(raw - eased) < 0.00015) eased = raw;
+      }
+
+      const filmP = travelCurve(eased);
+      requestSeek(filmP);
+
+      if (videoWrapRef.current) {
+        const endT = smoothstep(0.84, 1.0, eased);
+        const scale = 1 + endT * 0.055;
+        const lift = -endT * 10;
+        videoWrapRef.current.style.transform = `translate3d(0, ${lift.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      }
+
+      if (veilRef.current) {
+        const veilOpacity = smoothstep(0.82, 0.99, eased);
+        veilRef.current.style.opacity = veilOpacity.toFixed(3);
+      }
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${eased.toFixed(4)})`;
+      }
+
+      if (beatOpenRef.current) {
+        const op = 1 - smoothstep(0.09, 0.19, eased);
+        const ty = -smoothstep(0.06, 0.2, eased) * 26;
+        beatOpenRef.current.style.opacity = op.toFixed(3);
+        beatOpenRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
+        beatOpenRef.current.style.pointerEvents = op > 0.15 ? "auto" : "none";
+      }
+
+      if (beatGateRef.current) {
+        const op = band(eased, 0.27, 0.34, 0.43, 0.5);
+        const ty = (1 - smoothstep(0.27, 0.36, eased)) * 18;
+        beatGateRef.current.style.opacity = op.toFixed(3);
+        beatGateRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
+      }
+
+      if (beatStmtRef.current) {
+        const outFade = 1 - smoothstep(0.73, 0.81, eased);
+        beatStmtRef.current.style.opacity = outFade.toFixed(3);
+        STATEMENT.forEach((_, idx) => {
+          const el = stmtLinesRef.current[idx];
+          if (!el) return;
+          const start = 0.53 + idx * 0.048;
+          const lineIn = smoothstep(start, start + 0.055, eased);
+          el.style.opacity = lineIn.toFixed(3);
+          el.style.transform = `translate3d(0, ${((1 - lineIn) * 18).toFixed(1)}px, 0)`;
+        });
+      }
+
+      if (beatInviteRef.current) {
+        const op = smoothstep(0.81, 0.9, eased);
+        const ty = (1 - op) * 22;
+        beatInviteRef.current.style.opacity = op.toFixed(3);
+        beatInviteRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
+        beatInviteRef.current.style.pointerEvents = op > 0.25 ? "auto" : "none";
+      }
+
+      if (ctaArrowRef.current) {
+        arrowX += (targetArrowX - arrowX) * 0.14;
+        arrowY += (targetArrowY - arrowY) * 0.14;
+        ctaArrowRef.current.style.transform = `translate3d(${arrowX.toFixed(2)}px, ${arrowY.toFixed(2)}px, 0)`;
+      }
+
+      const eng = audioRef.current;
+      if (eng && !eng.disposed && soundOn) {
+        const now = eng.ctx.currentTime;
+        const birds = clamp(1 - smoothstep(0.32, 0.65, eased)) * 0.42;
+        const fountain = band(eased, 0.34, 0.52, 0.84, 0.98) * 0.32;
+        const water = smoothstep(0.45, 0.72, eased) * 0.34;
+        const room = smoothstep(0.62, 0.92, eased) * 0.28;
+        const crickets = smoothstep(0.7, 0.96, eased) * 0.26;
+
+        eng.gains.birds.gain.setTargetAtTime(birds, now, 0.12);
+        eng.gains.fountain.gain.setTargetAtTime(fountain, now, 0.12);
+        eng.gains.water.gain.setTargetAtTime(water, now, 0.12);
+        eng.gains.room.gain.setTargetAtTime(room, now, 0.12);
+        eng.gains.crickets.gain.setTargetAtTime(crickets, now, 0.12);
+
+        if (eased > 0.35 && eased < 0.44 && !eng.gatePlayed && eng.gateBuffer) {
+          eng.gatePlayed = true;
+          const src = eng.ctx.createBufferSource();
+          const g = eng.ctx.createGain();
+          g.gain.value = 0.45;
+          src.buffer = eng.gateBuffer;
+          src.connect(g);
+          g.connect(eng.master);
+          src.start(0);
+        } else if (eased < 0.25) {
+          eng.gatePlayed = false;
+        }
+
+        if (eng.callBuffers.length > 0 && now - eng.lastCallTime > 11 && eased < 0.5) {
+          eng.lastCallTime = now;
+          const buf = eng.callBuffers[Math.floor(Math.random() * eng.callBuffers.length)];
+          const src = eng.ctx.createBufferSource();
+          const g = eng.ctx.createGain();
+          g.gain.value = 0.22;
+          src.buffer = buf;
+          src.connect(g);
+          g.connect(eng.master);
+          src.start(0);
+        }
+
+        if (eng.peacockBuffer && now - eng.lastPeacockTime > 22 && eased > 0.55) {
+          eng.lastPeacockTime = now;
+          const src = eng.ctx.createBufferSource();
+          const g = eng.ctx.createGain();
+          g.gain.value = 0.16;
+          src.buffer = eng.peacockBuffer;
+          src.connect(g);
+          g.connect(eng.master);
+          src.start(0);
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      video.removeEventListener("seeked", onSeeked);
+      window.removeEventListener("pointermove", onPointerMove);
+    };
+  }, [reduceMotion, soundOn, audioRef]);
+
+  return (
+    <section
+      id="top"
+      ref={stageRef}
+      aria-label="Chegada cinematográfica ao Hotel Montclar"
+      className="relative h-[420vh] w-full"
+    >
+      <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#141312]">
+        <div ref={videoWrapRef} className="absolute inset-0 will-change-transform">
+          <video
+            ref={videoRef}
+            poster={POSTER}
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            className="h-full w-full object-cover brightness-[0.82] contrast-[1.04]"
+          >
+            <source src={FILM_MP4_LARGE} type={H264_LARGE} media={WIDE} />
+            <source src={FILM_WEBM_LARGE} type="video/webm" media={WIDE} />
+            <source src={FILM_MP4} type={H264} />
+            <source src={FILM_WEBM} type="video/webm" />
+          </video>
+        </div>
+
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#141312]/55 via-transparent to-[#141312]/75" />
+        <canvas
+          ref={grainRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-35 mix-blend-overlay"
+        />
+
+        <div
+          ref={veilRef}
+          aria-hidden="true"
+          style={{ opacity: 0 }}
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141312] via-[#141312]/85 to-[#141312]/40"
+        />
+
+        {/* Beat 1: Opening Title */}
+        <div
+          ref={beatOpenRef}
+          className="absolute inset-0 flex flex-col items-center justify-end pb-24 px-6 text-center will-change-transform"
+        >
+          <span className="arrival-rise-1 inline-flex items-center gap-2 rounded-full border border-[#C9A468]/40 bg-[#141312]/55 px-4 py-1.5 text-[11px] uppercase tracking-[0.26em] text-[#C9A468] backdrop-blur-md">
+            {NAV.place} · 4,9 ★ no Google
+          </span>
+          <h1 className="arrival-rise-2 mt-5 max-w-4xl font-serif text-7xl lg:text-8xl font-normal leading-[0.98] tracking-tight text-[#f3ebe0] drop-shadow-[0_12px_32px_rgba(0,0,0,0.55)]">
+            Conforto em cada <em className="italic text-[#E8D2A6]">estadia.</em>
+          </h1>
+          <p className="arrival-rise-3 mt-5 text-xs uppercase tracking-[0.28em] text-[#f3ebe0]/70">
+            Role para entrar no Hotel Montclar ↓
+          </p>
+        </div>
+
+        {/* Beat 2: Gate note */}
+        <div
+          ref={beatGateRef}
+          style={{ opacity: 0 }}
+          className="pointer-events-none absolute inset-x-0 bottom-24 flex justify-center px-6 text-center will-change-transform"
+        >
+          <div className="rounded-full border border-[#f3ebe0]/20 bg-[#141312]/60 px-5 py-2.5 backdrop-blur-md">
+            <p className="text-xs uppercase tracking-[0.26em] text-[#f3ebe0]/90">
+              Av. Beira Rio, 840 · Centro · Recepção 24 horas
+            </p>
+          </div>
+        </div>
+
+        {/* Beat 3: Statement */}
+        <div
+          ref={beatStmtRef}
+          style={{ opacity: 0 }}
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
+        >
+          <div className="space-y-2">
+            {STATEMENT.map((line, i) => (
+              <span
+                key={line}
+                ref={(el) => {
+                  stmtLinesRef.current[i] = el;
+                }}
+                style={{ opacity: 0 }}
+                className={`block font-serif text-6xl lg:text-7xl leading-[1.04] tracking-tight will-change-transform ${
+                  i === 2 ? "italic text-[#E8D2A6]" : "text-[#f3ebe0]"
+                }`}
+              >
+                {line}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Beat 4: Invitation + cursor-tracking circular CTA */}
+        <div
+          ref={beatInviteRef}
+          style={{ opacity: 0, pointerEvents: "none" }}
+          className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center will-change-transform"
+        >
+          <p className="text-[11px] uppercase tracking-[0.28em] text-[#C9A468]">
+            Hotel Montclar · Imperatriz – MA
+          </p>
+          <h2 className="mt-4 max-w-2xl font-serif text-6xl font-normal leading-[1.05] text-[#f3ebe0]">
+            Sua próxima estadia começa <em className="italic text-[#E8D2A6]">aqui.</em>
+          </h2>
+
+          <button
+            ref={ctaBtnRef}
+            type="button"
+            onClick={onBookClick}
+            aria-label="Reservar no Hotel Montclar"
+            className="group relative mt-10 flex h-36 w-36 items-center justify-center rounded-full border border-[#C9A468]/45 bg-[#141312]/60 backdrop-blur-md transition-colors duration-300 hover:border-[#C9A468] hover:bg-[#721623]/75"
+          >
+            <svg
+              viewBox="0 0 120 120"
+              className="arrival-ring-spin absolute inset-1.5 h-[calc(100%-12px)] w-[calc(100%-12px)] text-[#E8D2A6]/85"
+              aria-hidden="true"
+            >
+              <defs>
+                <path
+                  id={circleId}
+                  d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
+                />
+              </defs>
+              <text className="fill-current text-[9.5px] uppercase tracking-[0.26em]">
+                <textPath href={`#${circleId}`}>
+                  RESERVAR ESTADIA · HOTEL MONTCLAR ·
+                </textPath>
+              </text>
+            </svg>
+
+            <span
+              ref={ctaArrowRef}
+              className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#C9A468] text-[#141312] shadow-lg transition-transform duration-300 group-hover:scale-110"
+            >
+              <ArrowRight className="h-5 w-5" strokeWidth={1.8} />
+            </span>
+          </button>
+        </div>
+
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] bg-[#f3ebe0]/10">
+          <div
+            ref={progressBarRef}
+            style={{ transform: "scaleX(0)" }}
+            className="h-full origin-left bg-[#C9A468]"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ArrivalPalaceScroll({
+  onBookClick,
+}: {
+  onBookClick?: () => void;
+}) {
+  const isDesktop = useIsDesktop();
+  const [soundOn, setSoundOn] = useState(false);
+  const [soundLoading, setSoundLoading] = useState(false);
+  const audioRef = useRef<AudioEngine | null>(null);
+
+  const scrollToReserve = useCallback(() => {
+    if (onBookClick) {
+      onBookClick();
+      return;
+    }
+    const el = document.getElementById("reserva");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  }, [onBookClick]);
+
   const toggleSound = useCallback(async () => {
     if (soundOn) {
       setSoundOn(false);
@@ -441,222 +980,13 @@ export function ArrivalPalaceScroll({
     };
   }, []);
 
-  /* Core 24fps frame-accurate scroll scrub + typography + dusk veil + audio mix loop */
-  useEffect(() => {
-    const stage = stageRef.current;
-    const video = videoRef.current;
-    if (!stage || !video) return;
-
-    let rafId = 0;
-    let eased = 0;
-    let lastRequestedFrame = -1;
-    let seeking = false;
-    let pendingTime: number | null = null;
-    let arrowX = 0;
-    let arrowY = 0;
-    let targetArrowX = 0;
-    let targetArrowY = 0;
-
-    const onSeeked = () => {
-      seeking = false;
-      if (pendingTime !== null && video.readyState >= 1) {
-        const next = pendingTime;
-        pendingTime = null;
-        seeking = true;
-        video.currentTime = next;
-      }
-    };
-    video.addEventListener("seeked", onSeeked);
-
-    const requestSeek = (filmProgress: number) => {
-      if (video.readyState < 1 || !video.duration || !Number.isFinite(video.duration)) {
-        return;
-      }
-      const totalFrames = Math.max(1, Math.round(video.duration * FPS) || FRAMES);
-      const frameIndex = clamp(
-        Math.round(filmProgress * (totalFrames - 1)),
-        0,
-        totalFrames - 1
-      );
-      if (frameIndex === lastRequestedFrame) return;
-      lastRequestedFrame = frameIndex;
-      const targetTime = Math.min(
-        video.duration - 0.001,
-        (frameIndex + 0.5) / FPS
-      );
-      if (seeking) {
-        pendingTime = targetTime;
-      } else {
-        seeking = true;
-        video.currentTime = targetTime;
-      }
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      const btn = ctaBtnRef.current;
-      if (!btn) return;
-      const r = btn.getBoundingClientRect();
-      const dx = clamp((e.clientX - (r.left + r.width / 2)) / 140, -1, 1);
-      const dy = clamp((e.clientY - (r.top + r.height / 2)) / 140, -1, 1);
-      targetArrowX = dx * 9;
-      targetArrowY = dy * 9;
-    };
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-
-    const tick = () => {
-      const rect = stage.getBoundingClientRect();
-      const maxScroll = Math.max(1, stage.offsetHeight - window.innerHeight);
-      const raw = clamp(-rect.top / maxScroll, 0, 1);
-
-      if (reduceMotion) {
-        eased = raw;
-      } else {
-        eased += (raw - eased) * 0.125;
-        if (Math.abs(raw - eased) < 0.00015) eased = raw;
-      }
-      progressRef.current = eased;
-
-      const filmP = travelCurve(eased);
-      requestSeek(filmP);
-
-      /* Subtle dolly-zoom and lift on the final stretch after last frame */
-      if (videoWrapRef.current) {
-        const endT = smoothstep(0.84, 1.0, eased);
-        const scale = 1 + endT * 0.055;
-        const lift = -endT * 10;
-        videoWrapRef.current.style.transform = `translate3d(0, ${lift.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-      }
-
-      /* Dusk veil rising from #141312 so the film hands over seamlessly to the page */
-      if (veilRef.current) {
-        const veilOpacity = smoothstep(0.82, 0.99, eased);
-        veilRef.current.style.opacity = veilOpacity.toFixed(3);
-      }
-
-      /* Progress bar */
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${eased.toFixed(4)})`;
-      }
-
-      /* Beat 1: Opening title over the grounds */
-      if (beatOpenRef.current) {
-        const op = 1 - smoothstep(0.09, 0.19, eased);
-        const ty = -smoothstep(0.06, 0.2, eased) * 26;
-        beatOpenRef.current.style.opacity = op.toFixed(3);
-        beatOpenRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-        beatOpenRef.current.style.pointerEvents = op > 0.15 ? "auto" : "none";
-      }
-
-      /* Beat 2: Small note at the gate */
-      if (beatGateRef.current) {
-        const op = band(eased, 0.27, 0.34, 0.43, 0.5);
-        const ty = (1 - smoothstep(0.27, 0.36, eased)) * 18;
-        beatGateRef.current.style.opacity = op.toFixed(3);
-        beatGateRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-      }
-
-      /* Beat 3: Three-line statement over the pool, gathered one line at a time */
-      if (beatStmtRef.current) {
-        const outFade = 1 - smoothstep(0.73, 0.81, eased);
-        beatStmtRef.current.style.opacity = outFade.toFixed(3);
-        STATEMENT.forEach((_, idx) => {
-          const el = stmtLinesRef.current[idx];
-          if (!el) return;
-          const start = 0.53 + idx * 0.048;
-          const lineIn = smoothstep(start, start + 0.055, eased);
-          el.style.opacity = lineIn.toFixed(3);
-          el.style.transform = `translate3d(0, ${((1 - lineIn) * 18).toFixed(1)}px, 0)`;
-        });
-      }
-
-      /* Beat 4: Final invitation held to the end */
-      if (beatInviteRef.current) {
-        const op = smoothstep(0.81, 0.9, eased);
-        const ty = (1 - op) * 22;
-        beatInviteRef.current.style.opacity = op.toFixed(3);
-        beatInviteRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-        beatInviteRef.current.style.pointerEvents = op > 0.25 ? "auto" : "none";
-      }
-
-      /* Smooth cursor-tracking arrow inside circular button */
-      if (ctaArrowRef.current) {
-        arrowX += (targetArrowX - arrowX) * 0.14;
-        arrowY += (targetArrowY - arrowY) * 0.14;
-        ctaArrowRef.current.style.transform = `translate3d(${arrowX.toFixed(2)}px, ${arrowY.toFixed(2)}px, 0)`;
-      }
-
-      /* Spatial Web Audio mix driven by scroll position */
-      const eng = audioRef.current;
-      if (eng && !eng.disposed) {
-        const now = eng.ctx.currentTime;
-        const birds = clamp(1 - smoothstep(0.32, 0.65, eased)) * 0.42;
-        const fountain = band(eased, 0.34, 0.52, 0.84, 0.98) * 0.32;
-        const water = smoothstep(0.45, 0.72, eased) * 0.34;
-        const room = smoothstep(0.62, 0.92, eased) * 0.28;
-        const crickets = smoothstep(0.7, 0.96, eased) * 0.26;
-
-        eng.gains.birds.gain.setTargetAtTime(birds, now, 0.12);
-        eng.gains.fountain.gain.setTargetAtTime(fountain, now, 0.12);
-        eng.gains.water.gain.setTargetAtTime(water, now, 0.12);
-        eng.gains.room.gain.setTargetAtTime(room, now, 0.12);
-        eng.gains.crickets.gain.setTargetAtTime(crickets, now, 0.12);
-
-        if (eased > 0.35 && eased < 0.44 && !eng.gatePlayed && eng.gateBuffer) {
-          eng.gatePlayed = true;
-          const src = eng.ctx.createBufferSource();
-          const g = eng.ctx.createGain();
-          g.gain.value = 0.45;
-          src.buffer = eng.gateBuffer;
-          src.connect(g);
-          g.connect(eng.master);
-          src.start(0);
-        } else if (eased < 0.25) {
-          eng.gatePlayed = false;
-        }
-
-        if (eng.callBuffers.length > 0 && now - eng.lastCallTime > 11 && eased < 0.5) {
-          eng.lastCallTime = now;
-          const buf = eng.callBuffers[Math.floor(Math.random() * eng.callBuffers.length)];
-          const src = eng.ctx.createBufferSource();
-          const g = eng.ctx.createGain();
-          g.gain.value = 0.22;
-          src.buffer = buf;
-          src.connect(g);
-          g.connect(eng.master);
-          src.start(0);
-        }
-
-        if (eng.peacockBuffer && now - eng.lastPeacockTime > 22 && eased > 0.55) {
-          eng.lastPeacockTime = now;
-          const src = eng.ctx.createBufferSource();
-          const g = eng.ctx.createGain();
-          g.gain.value = 0.16;
-          src.buffer = eng.peacockBuffer;
-          src.connect(g);
-          g.connect(eng.master);
-          src.start(0);
-        }
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      video.removeEventListener("seeked", onSeeked);
-      window.removeEventListener("pointermove", onPointerMove);
-    };
-  }, [reduceMotion]);
-
   return (
     <div className="relative bg-[#141312] text-[#f3ebe0]">
       <style dangerouslySetInnerHTML={{ __html: ARRIVAL_STYLES }} />
 
       {/* Top editorial bar */}
-      <header className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-5 py-4 sm:px-8 md:px-12 bg-gradient-to-b from-[#141312]/80 via-[#141312]/35 to-transparent backdrop-blur-[2px]">
-        <a href="#top" className="flex items-center gap-3 group">
+      <header className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 py-3.5 sm:px-8 md:px-12 bg-[#141312]/85 md:bg-gradient-to-b md:from-[#141312]/80 md:via-[#141312]/35 md:to-transparent backdrop-blur-md md:backdrop-blur-[2px] border-b border-[#f3ebe0]/8 md:border-none">
+        <a href="#top" className="flex items-center gap-2.5 sm:gap-3 group">
           <img
             src="/assets/img/logo-montclar-emblema.png"
             alt="Emblema Hotel Montclar"
@@ -666,7 +996,7 @@ export function ArrivalPalaceScroll({
             <span className="font-serif text-lg sm:text-xl tracking-tight text-[#f3ebe0]">
               {NAV.brand}
             </span>
-            <span className="hidden sm:inline text-[11px] uppercase tracking-[0.22em] text-[#C9A468]">
+            <span className="hidden md:inline text-[11px] uppercase tracking-[0.22em] text-[#C9A468]">
               {NAV.number}
             </span>
           </div>
@@ -688,26 +1018,28 @@ export function ArrivalPalaceScroll({
         </nav>
 
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-label={soundOn ? "Desativar som ambiente" : "Ativar som ambiente"}
-            className="inline-flex items-center gap-2 rounded-full border border-[#f3ebe0]/20 bg-[#141312]/55 px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] text-[#f3ebe0]/85 backdrop-blur-md transition hover:border-[#C9A468]/60 hover:text-[#f3ebe0]"
-          >
-            {soundOn ? (
-              <Volume2 className="h-3.5 w-3.5 text-[#C9A468]" />
-            ) : (
-              <VolumeX className="h-3.5 w-3.5 text-[#f3ebe0]/65" />
-            )}
-            <span className="hidden sm:inline">
-              {soundLoading ? "Carregando…" : soundOn ? "Som ligado" : "Som"}
-            </span>
-          </button>
+          {isDesktop && (
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-label={soundOn ? "Desativar som ambiente" : "Ativar som ambiente"}
+              className="inline-flex items-center gap-2 rounded-full border border-[#f3ebe0]/20 bg-[#141312]/55 px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] text-[#f3ebe0]/85 backdrop-blur-md transition hover:border-[#C9A468]/60 hover:text-[#f3ebe0]"
+            >
+              {soundOn ? (
+                <Volume2 className="h-3.5 w-3.5 text-[#C9A468]" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5 text-[#f3ebe0]/65" />
+              )}
+              <span>
+                {soundLoading ? "Carregando…" : soundOn ? "Som ligado" : "Som"}
+              </span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={scrollToReserve}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A468]/60 bg-[#721623]/90 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#f3ebe0] backdrop-blur-md transition hover:bg-[#8d1d2d]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A468]/60 bg-[#721623]/90 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#f3ebe0] transition hover:bg-[#8d1d2d]"
           >
             <span>Reservar</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -715,171 +1047,28 @@ export function ArrivalPalaceScroll({
         </div>
       </header>
 
-      {/* Scroll-scrubbed cinema stage (420vh) */}
+      {/* Conditional mount: Desktop gets 100% original #01 film scrub; Mobile gets zero-video vertical hero */}
+      {isDesktop ? (
+        <DesktopPalaceStage
+          onBookClick={scrollToReserve}
+          soundOn={soundOn}
+          audioRef={audioRef}
+        />
+      ) : (
+        <MobileMontclarHero onBookClick={scrollToReserve} />
+      )}
+
+      {/* Seamless continuation on #141312: Facts + House + Rooms */}
       <section
-        id="top"
-        ref={stageRef}
-        aria-label="Chegada cinematográfica ao Hotel Montclar"
-        className="relative h-[420vh] w-full"
+        id="ambientes"
+        className="relative mx-auto max-w-6xl px-5 pt-10 pb-16 sm:px-8 md:px-12 md:pt-24 md:pb-20"
       >
-        <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#141312]">
-          {/* Hardware-decoded 24fps scrubbed film */}
-          <div
-            ref={videoWrapRef}
-            className="absolute inset-0 will-change-transform"
-          >
-            <video
-              ref={videoRef}
-              poster={POSTER}
-              muted
-              playsInline
-              preload="auto"
-              disablePictureInPicture
-              className="h-full w-full object-cover brightness-[0.82] contrast-[1.04]"
-            >
-              <source src={FILM_MP4_LARGE} type={H264_LARGE} media={WIDE} />
-              <source src={FILM_WEBM_LARGE} type="video/webm" media={WIDE} />
-              <source src={FILM_MP4} type={H264} />
-              <source src={FILM_WEBM} type="video/webm" />
-            </video>
-          </div>
-
-          {/* Warm Montclar vignette & subtle film grain */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#141312]/55 via-transparent to-[#141312]/75" />
-          <canvas
-            ref={grainRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-35 mix-blend-overlay"
-          />
-
-          {/* Dusk veil handover to #141312 page below */}
-          <div
-            ref={veilRef}
-            aria-hidden="true"
-            style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141312] via-[#141312]/85 to-[#141312]/40"
-          />
-
-          {/* Beat 1: Opening Title */}
-          <div
-            ref={beatOpenRef}
-            className="absolute inset-0 flex flex-col items-center justify-end pb-20 sm:pb-24 px-6 text-center will-change-transform"
-          >
-            <span className="arrival-rise-1 inline-flex items-center gap-2 rounded-full border border-[#C9A468]/40 bg-[#141312]/55 px-4 py-1.5 text-[11px] uppercase tracking-[0.26em] text-[#C9A468] backdrop-blur-md">
-              {NAV.place} · 4,9 ★ no Google
-            </span>
-            <h1 className="arrival-rise-2 mt-5 max-w-4xl font-serif text-5xl sm:text-7xl md:text-8xl font-normal leading-[0.98] tracking-tight text-[#f3ebe0] drop-shadow-[0_12px_32px_rgba(0,0,0,0.55)]">
-              Conforto em cada <em className="italic text-[#E8D2A6]">estadia.</em>
-            </h1>
-            <p className="arrival-rise-3 mt-5 text-xs uppercase tracking-[0.28em] text-[#f3ebe0]/70">
-              Role para entrar no Hotel Montclar ↓
-            </p>
-          </div>
-
-          {/* Beat 2: Small note at the gate */}
-          <div
-            ref={beatGateRef}
-            style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-x-0 bottom-20 sm:bottom-24 flex justify-center px-6 text-center will-change-transform"
-          >
-            <div className="rounded-full border border-[#f3ebe0]/20 bg-[#141312]/60 px-5 py-2.5 backdrop-blur-md">
-              <p className="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#f3ebe0]/90">
-                Av. Beira Rio, 840 · Centro · Recepção 24 horas
-              </p>
-            </div>
-          </div>
-
-          {/* Beat 3: Statement over the water */}
-          <div
-            ref={beatStmtRef}
-            style={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
-          >
-            <div className="space-y-1 sm:space-y-2">
-              {STATEMENT.map((line, i) => (
-                <span
-                  key={line}
-                  ref={(el) => {
-                    stmtLinesRef.current[i] = el;
-                  }}
-                  style={{ opacity: 0 }}
-                  className={`block font-serif text-4xl sm:text-6xl md:text-7xl leading-[1.04] tracking-tight will-change-transform ${
-                    i === 2 ? "italic text-[#E8D2A6]" : "text-[#f3ebe0]"
-                  }`}
-                >
-                  {line}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Beat 4: Final invitation + cursor-tracking circular CTA button */}
-          <div
-            ref={beatInviteRef}
-            style={{ opacity: 0, pointerEvents: "none" }}
-            className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center will-change-transform"
-          >
-            <p className="text-[11px] uppercase tracking-[0.28em] text-[#C9A468]">
-              Hotel Montclar · Imperatriz – MA
-            </p>
-            <h2 className="mt-4 max-w-2xl font-serif text-4xl sm:text-6xl font-normal leading-[1.05] text-[#f3ebe0]">
-              Sua próxima estadia começa <em className="italic text-[#E8D2A6]">aqui.</em>
-            </h2>
-
-            <button
-              ref={ctaBtnRef}
-              type="button"
-              onClick={scrollToReserve}
-              aria-label="Reservar no Hotel Montclar"
-              className="group relative mt-10 flex h-32 w-32 sm:h-36 sm:w-36 items-center justify-center rounded-full border border-[#C9A468]/45 bg-[#141312]/60 backdrop-blur-md transition-colors duration-300 hover:border-[#C9A468] hover:bg-[#721623]/75"
-            >
-              <svg
-                viewBox="0 0 120 120"
-                className="arrival-ring-spin absolute inset-1.5 h-[calc(100%-12px)] w-[calc(100%-12px)] text-[#E8D2A6]/85"
-                aria-hidden="true"
-              >
-                <defs>
-                  <path
-                    id={circleId}
-                    d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"
-                  />
-                </defs>
-                <text className="fill-current text-[9.5px] uppercase tracking-[0.26em]">
-                  <textPath href={`#${circleId}`}>
-                    RESERVAR ESTADIA · HOTEL MONTCLAR ·
-                  </textPath>
-                </text>
-              </svg>
-
-              <span
-                ref={ctaArrowRef}
-                className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-[#C9A468] text-[#141312] shadow-lg transition-transform duration-300 group-hover:scale-110"
-              >
-                <ArrowRight className="h-5 w-5" strokeWidth={1.8} />
-              </span>
-            </button>
-          </div>
-
-          {/* Hairline scroll progress indicator */}
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] bg-[#f3ebe0]/10">
-            <div
-              ref={progressBarRef}
-              style={{ transform: "scaleX(0)" }}
-              className="h-full origin-left bg-[#C9A468]"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Seamless continuation on #141312: Facts + House + Scroll-Parallax Rooms */}
-      <section className="relative mx-auto max-w-6xl px-5 pt-16 pb-20 sm:px-8 md:px-12 md:pt-24">
-        {/* Facts strip */}
         <motion.div
           variants={revealVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-40px" }}
-          className="grid grid-cols-1 gap-6 border-y border-[#f3ebe0]/12 py-8 sm:grid-cols-3"
+          className="grid grid-cols-1 gap-5 border-y border-[#f3ebe0]/12 py-7 sm:grid-cols-3"
         >
           {FACTS.map(({ title, value, Icon }) => (
             <div key={title} className="flex items-start gap-3.5">
@@ -898,19 +1087,18 @@ export function ArrivalPalaceScroll({
           ))}
         </motion.div>
 
-        {/* House editorial intro */}
         <motion.div
           variants={revealVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          className="mt-20 grid grid-cols-1 gap-8 md:grid-cols-12 md:items-end"
+          viewport={{ once: true, margin: "-50px" }}
+          className="mt-14 md:mt-20 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end"
         >
           <div className="md:col-span-7">
             <p className="text-[11px] uppercase tracking-[0.26em] text-[#C9A468]">
               {HOUSE.kicker}
             </p>
-            <h2 className="mt-4 font-serif text-4xl sm:text-5xl md:text-6xl font-normal leading-[1.05] text-[#f3ebe0]">
+            <h2 className="mt-3 font-serif text-3xl sm:text-5xl md:text-6xl font-normal leading-[1.06] text-[#f3ebe0]">
               {HOUSE.title.before}
               <em className="italic text-[#E8D2A6]">{HOUSE.title.italic}</em>
             </h2>
@@ -922,9 +1110,8 @@ export function ArrivalPalaceScroll({
           </div>
         </motion.div>
 
-        {/* Stay + 3 real Montclar spaces with scroll parallax */}
-        <div className="mt-24">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mt-16 md:mt-24">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-[11px] uppercase tracking-[0.26em] text-[#C9A468]">
                 {STAY.kicker}
@@ -945,9 +1132,14 @@ export function ArrivalPalaceScroll({
             </button>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+          <div className="mt-10 md:mt-12 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-8">
             {ROOMS.map((room, index) => (
-              <RoomCard key={room.name} room={room} index={index} />
+              <RoomCard
+                key={room.name}
+                room={room}
+                index={index}
+                isDesktop={isDesktop}
+              />
             ))}
           </div>
         </div>
