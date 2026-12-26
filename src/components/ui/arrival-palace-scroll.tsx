@@ -1002,7 +1002,7 @@ export function ArrivalPalaceScroll({
           </div>
         </a>
 
-        <nav className="hidden md:flex items-center gap-7 text-[11px] uppercase tracking-[0.22em] text-[#f3ebe0]/75">
+        <nav className="hidden lg:flex items-center gap-7 text-[11px] uppercase tracking-[0.22em] text-[#f3ebe0]/75">
           <a href="#estrutura" className="hover:text-[#C9A468] transition-colors">
             O Hotel
           </a>

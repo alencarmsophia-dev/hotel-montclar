@@ -1,197 +1,18 @@
 "use client";
 
-import * as React from "react";
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { cn } from "@/lib/utils";
+import { ArrowUp, ArrowUpRight, Instagram, MapPin, Phone, Star } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const STYLES = `
-.cinematic-footer-wrapper {
-  font-family: 'Albert Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  -webkit-font-smoothing: antialiased;
-
-  --pill-bg-1: color-mix(in oklch, var(--foreground) 3%, transparent);
-  --pill-bg-2: color-mix(in oklch, var(--foreground) 1%, transparent);
-  --pill-shadow: color-mix(in oklch, var(--background) 50%, transparent);
-  --pill-highlight: color-mix(in oklch, var(--foreground) 10%, transparent);
-  --pill-inset-shadow: color-mix(in oklch, var(--background) 80%, transparent);
-  --pill-border: color-mix(in oklch, var(--foreground) 8%, transparent);
-
-  --pill-bg-1-hover: color-mix(in oklch, var(--foreground) 8%, transparent);
-  --pill-bg-2-hover: color-mix(in oklch, var(--foreground) 2%, transparent);
-  --pill-border-hover: color-mix(in oklch, var(--foreground) 20%, transparent);
-  --pill-shadow-hover: color-mix(in oklch, var(--background) 70%, transparent);
-  --pill-highlight-hover: color-mix(in oklch, var(--foreground) 20%, transparent);
-}
-
-@keyframes footer-breathe {
-  0% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
-  100% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
-}
-
-@keyframes footer-scroll-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-.animate-footer-breathe {
-  animation: footer-breathe 8s ease-in-out infinite alternate;
-}
-
-.animate-footer-scroll-marquee {
-  animation: footer-scroll-marquee 40s linear infinite;
-}
-
-.footer-bg-grid {
-  background-size: 60px 60px;
-  background-image:
-    linear-gradient(to right, color-mix(in oklch, var(--foreground) 3%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 3%, transparent) 1px, transparent 1px);
-  mask-image: linear-gradient(to bottom, transparent, black 30%, black 70%, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, black 30%, black 70%, transparent);
-}
-
-.footer-aurora {
-  background: radial-gradient(
-    circle at 50% 50%,
-    color-mix(in oklch, var(--primary) 16%, transparent) 0%,
-    color-mix(in oklch, var(--secondary) 18%, transparent) 42%,
-    transparent 70%
-  );
-}
-
-.footer-glass-pill {
-  background: linear-gradient(145deg, var(--pill-bg-1) 0%, var(--pill-bg-2) 100%);
-  box-shadow:
-    0 10px 30px -10px var(--pill-shadow),
-    inset 0 1px 1px var(--pill-highlight),
-    inset 0 -1px 2px var(--pill-inset-shadow);
-  border: 1px solid var(--pill-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.footer-glass-pill:hover {
-  background: linear-gradient(145deg, var(--pill-bg-1-hover) 0%, var(--pill-bg-2-hover) 100%);
-  border-color: var(--pill-border-hover);
-  box-shadow:
-    0 20px 40px -10px var(--pill-shadow-hover),
-    inset 0 1px 1px var(--pill-highlight-hover);
-  color: var(--foreground);
-}
-
-.footer-giant-bg-text {
-  font-size: 19vw;
-  line-height: 0.75;
-  font-weight: 900;
-  letter-spacing: -0.05em;
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in oklch, var(--foreground) 6%, transparent);
-  background: linear-gradient(180deg, color-mix(in oklch, var(--foreground) 11%, transparent) 0%, transparent 60%);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
-.footer-text-glow {
-  background: linear-gradient(180deg, var(--foreground) 0%, color-mix(in oklch, var(--foreground) 48%, transparent) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  filter: drop-shadow(0px 0px 20px color-mix(in oklch, var(--foreground) 15%, transparent));
-}
-`;
-
-export type MagneticButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
-  React.AnchorHTMLAttributes<HTMLAnchorElement> & {
-    as?: React.ElementType;
-  };
-
-const MagneticButton = React.forwardRef<HTMLElement, MagneticButtonProps>(
-  ({ className, children, as: Component = "button", ...props }, forwardedRef) => {
-    const localRef = useRef<HTMLElement>(null);
-
-    useEffect(() => {
-      if (typeof window === "undefined") return;
-      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-      const element = localRef.current;
-      if (!element) return;
-
-      const ctx = gsap.context(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-          const rect = element.getBoundingClientRect();
-          const h = rect.width / 2;
-          const w = rect.height / 2;
-          const x = e.clientX - rect.left - h;
-          const y = e.clientY - rect.top - w;
-
-          gsap.to(element, {
-            x: x * 0.4,
-            y: y * 0.4,
-            rotationX: -y * 0.15,
-            rotationY: x * 0.15,
-            scale: 1.05,
-            ease: "power2.out",
-            duration: 0.4,
-          });
-        };
-
-        const handleMouseLeave = () => {
-          gsap.to(element, {
-            x: 0,
-            y: 0,
-            rotationX: 0,
-            rotationY: 0,
-            scale: 1,
-            ease: "elastic.out(1, 0.3)",
-            duration: 1.2,
-          });
-        };
-
-        element.addEventListener("mousemove", handleMouseMove as any);
-        element.addEventListener("mouseleave", handleMouseLeave);
-
-        return () => {
-          element.removeEventListener("mousemove", handleMouseMove as any);
-          element.removeEventListener("mouseleave", handleMouseLeave);
-        };
-      }, element);
-
-      return () => ctx.revert();
-    }, []);
-
-    return (
-      <Component
-        ref={(node: HTMLElement) => {
-          (localRef as any).current = node;
-          if (typeof forwardedRef === "function") forwardedRef(node);
-          else if (forwardedRef) (forwardedRef as any).current = node;
-        }}
-        className={cn("cursor-pointer", className)}
-        {...props}
-      >
-        {children}
-      </Component>
-    );
-  }
-);
-MagneticButton.displayName = "MagneticButton";
-
-const MarqueeItem = () => (
-  <div className="flex items-center space-x-10 mx-6">
-    <span>HOTEL MONTCLAR</span> <span className="text-primary/80">✦</span>
-    <span>AV. BEIRA RIO, 840</span> <span className="text-primary/80">✦</span>
-    <span>IMPERATRIZ – MA</span> <span className="text-primary/80">✦</span>
-    <span>RECEPÇÃO 24 HORAS</span> <span className="text-primary/80">✦</span>
-    <span>CAFÉ DA MANHÃ INCLUSO</span> <span className="text-primary/80">✦</span>
-    <span>PET FRIENDLY &amp; FAMILIAR</span> <span className="text-primary/80">✦</span>
-  </div>
-);
+/* Rodapé Editorial de Hotelaria — Hotel Montclar (Imperatriz – MA).
+   Mantém a revelação suave em cortina (GSAP + ScrollTrigger) no desktop (>= 1024px),
+   com direção de arte exclusiva de hotel 4 estrelas: paleta vinho bordô profundo + ouro champanhe,
+   tipografia serifada limpa, sem grade tech, sem marquee diagonal e sem pills genéricas. */
 
 export function CinematicFooter({
   onBookClick,
@@ -199,44 +20,41 @@ export function CinematicFooter({
   onBookClick?: () => void;
 }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const giantTextRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const linksRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const watermarkRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!wrapperRef.current) return;
-    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    if (!window.matchMedia("(min-width: 1024px)").matches) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
-        giantTextRef.current,
-        { y: "10vh", scale: 0.8, opacity: 0 },
+        contentRef.current,
+        { y: 36, opacity: 0.25 },
         {
-          y: "0vh",
-          scale: 1,
+          y: 0,
           opacity: 1,
-          ease: "power1.out",
+          ease: "power2.out",
           scrollTrigger: {
             trigger: wrapperRef.current,
-            start: "top 80%",
+            start: "top 85%",
             end: "bottom bottom",
-            scrub: 1,
+            scrub: 0.8,
           },
         }
       );
 
       gsap.fromTo(
-        [headingRef.current, linksRef.current],
-        { y: 50, opacity: 0 },
+        watermarkRef.current,
+        { y: 24, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          stagger: 0.15,
-          ease: "power3.out",
+          ease: "power1.out",
           scrollTrigger: {
             trigger: wrapperRef.current,
-            start: "top 40%",
+            start: "top 75%",
             end: "bottom bottom",
             scrub: 1,
           },
@@ -252,133 +70,192 @@ export function CinematicFooter({
   };
 
   return (
-    <>
-      <style dangerouslySetInnerHTML={{ __html: STYLES }} />
-
-      <div
-        ref={wrapperRef}
-        className="relative md:h-screen w-full"
-        style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
+    <div
+      ref={wrapperRef}
+      className="relative lg:h-[640px] w-full"
+      style={{ clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)" }}
+    >
+      <footer
+        className="relative lg:fixed lg:bottom-0 lg:left-0 flex w-full lg:h-[640px] flex-col justify-between overflow-hidden text-[#F3EBE0]"
+        style={{
+          background:
+            "radial-gradient(ellipse 85% 65% at 50% 0%, #351118 0%, #210B10 48%, #15070A 100%)",
+        }}
       >
-        <footer className="relative md:fixed md:bottom-0 md:left-0 flex min-h-[540px] md:h-screen w-full flex-col justify-between overflow-hidden bg-background text-foreground cinematic-footer-wrapper">
-          <div className="footer-aurora hidden md:block absolute left-1/2 top-1/2 h-[60vh] w-[80vw] -translate-x-1/2 -translate-y-1/2 animate-footer-breathe rounded-[50%] blur-[80px] pointer-events-none z-0" />
-          <div className="footer-bg-grid absolute inset-0 z-0 pointer-events-none" />
+        {/* Filete dourado superior */}
+        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-[#C9A468]/55 to-transparent" />
 
-          <div
-            ref={giantTextRef}
-            className="footer-giant-bg-text absolute -bottom-[2vh] md:-bottom-[4vh] left-1/2 -translate-x-1/2 whitespace-nowrap z-0 pointer-events-none select-none font-serif"
-          >
+        {/* Marca d'água serifada muito discreta ao fundo */}
+        <div
+          ref={watermarkRef}
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-x-0 bottom-8 hidden lg:flex justify-center overflow-hidden"
+        >
+          <span className="font-serif text-[14vw] leading-none tracking-[0.06em] text-[#C9A468]/[0.045]">
             MONTCLAR
-          </div>
+          </span>
+        </div>
 
-          {/* 1. Diagonal Sleek Marquee */}
-          <div className="relative md:absolute md:top-12 left-0 w-full overflow-hidden border-y border-border/50 bg-background/60 backdrop-blur-md py-3.5 md:py-4 z-10 md:-rotate-2 md:scale-110 shadow-2xl mt-4 md:mt-0">
-            <div className="flex w-max animate-footer-scroll-marquee text-[11px] md:text-sm font-bold tracking-[0.28em] text-muted-foreground uppercase">
-              <MarqueeItem />
-              <MarqueeItem />
+        {/* Conteúdo principal editorial */}
+        <div
+          ref={contentRef}
+          className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-14 sm:px-8 md:px-12 lg:py-16"
+        >
+          {/* Cabeçalho do rodapé: Logo + convite elegante */}
+          <div className="flex flex-col gap-6 border-b border-[#C9A468]/20 pb-10 md:flex-row md:items-end md:justify-between">
+            <div>
+              <img
+                src="/assets/img/logo-montclar-v2.png"
+                alt="Hotel Montclar"
+                className="h-12 w-auto object-contain"
+              />
+              <p className="mt-4 max-w-md font-serif text-2xl sm:text-3xl font-normal leading-snug text-[#F3EBE0]">
+                Hospitalidade silenciosa no coração de{" "}
+                <em className="italic text-[#E8D2A6]">Imperatriz.</em>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {onBookClick && (
+                <button
+                  type="button"
+                  onClick={onBookClick}
+                  className="inline-flex items-center gap-2 rounded-sm border border-[#C9A468] bg-[#C9A468] px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#1A090C] transition hover:bg-[#DEC08A]"
+                >
+                  <span>Consultar Disponibilidade</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+              )}
+
+              <a
+                href="https://wa.me/5599984731371?text=Ol%C3%A1%20Hotel%20Montclar!%20Gostaria%20de%20consultar%20disponibilidade%20e%20tarifas."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-sm border border-[#C9A468]/45 bg-transparent px-5 py-3 text-xs font-medium uppercase tracking-[0.18em] text-[#F3EBE0] transition hover:border-[#C9A468] hover:bg-[#C9A468]/10"
+              >
+                <Phone className="h-3.5 w-3.5 text-[#C9A468]" />
+                <span>(99) 98473-1371</span>
+              </a>
             </div>
           </div>
 
-          {/* 2. Main Center Content */}
-          <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 sm:px-6 py-14 md:py-0 md:mt-20 w-full max-w-5xl mx-auto">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-[#C9A468] mb-3.5 text-center">
-              Av. Beira Rio, 840 · Centro · Imperatriz – MA · CEP 65900-370
-            </p>
-            <h2
-              ref={headingRef}
-              className="font-serif text-4xl sm:text-6xl md:text-8xl font-normal footer-text-glow tracking-tight mb-8 md:mb-10 text-center"
-            >
-              Conforto que <em className="italic">permanece.</em>
-            </h2>
-
-            <div ref={linksRef} className="flex flex-col items-center gap-3.5 md:gap-4 w-full">
-              <div className="flex flex-wrap justify-center gap-3 sm:gap-4 w-full">
-                <MagneticButton
-                  as="a"
-                  href="https://wa.me/5599984731371?text=Ol%C3%A1%20Hotel%20Montclar!%20Gostaria%20de%20consultar%20disponibilidade%20e%20tarifas."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer-glass-pill px-6 md:px-10 py-3.5 md:py-4 rounded-full text-foreground font-semibold text-xs sm:text-sm md:text-base flex items-center gap-3"
-                >
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.85)]" />
-                  WhatsApp · (99) 98473-1371
-                </MagneticButton>
-
-                {onBookClick && (
-                  <MagneticButton
-                    as="button"
-                    type="button"
-                    onClick={onBookClick}
-                    className="footer-glass-pill px-6 md:px-10 py-3.5 md:py-4 rounded-full text-[#E8D2A6] font-semibold text-xs sm:text-sm md:text-base flex items-center gap-2"
-                  >
-                    Montar Reserva Agora ↗
-                  </MagneticButton>
-                )}
+          {/* 3 colunas clássicas de hotelaria */}
+          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Coluna 1: Endereço & Horários */}
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.24em] text-[#C9A468]">
+                Endereço &amp; Recepção
+              </p>
+              <div className="mt-3.5 flex items-start gap-2.5 text-sm leading-relaxed text-[#F3EBE0]/80">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A468]" />
+                <div>
+                  <p>Av. Beira Rio, 840 · Centro</p>
+                  <p className="text-[#F3EBE0]/60">Imperatriz – MA · CEP 65900-370</p>
+                </div>
               </div>
+              <p className="mt-3 text-xs text-[#F3EBE0]/60">
+                Recepção presencial 24h · Check-in 14h · Check-out 12h
+              </p>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Av.+Beira+Rio,+840,+Centro,+Imperatriz+-+MA"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.18em] text-[#E8D2A6] hover:text-[#F3EBE0] transition"
+              >
+                <span>Abrir no Google Maps</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
 
-              <div className="flex flex-wrap justify-center gap-2.5 md:gap-4 w-full mt-1">
-                <MagneticButton
-                  as="a"
-                  href="https://www.google.com/maps/search/?api=1&query=Av.+Beira+Rio,+840,+Centro,+Imperatriz+-+MA"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer-glass-pill px-5 py-2.5 rounded-full text-muted-foreground font-medium text-xs md:text-sm hover:text-foreground"
-                >
-                  Abrir no Google Maps ↗
-                </MagneticButton>
-                <MagneticButton
-                  as="a"
-                  href="https://www.instagram.com/hotelmontclar/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer-glass-pill px-5 py-2.5 rounded-full text-muted-foreground font-medium text-xs md:text-sm hover:text-foreground"
-                >
-                  @hotelmontclar
-                </MagneticButton>
+            {/* Coluna 2: Navegação */}
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.24em] text-[#C9A468]">
+                Explorar o Hotel
+              </p>
+              <ul className="mt-3.5 grid grid-cols-2 gap-y-2.5 gap-x-4 text-sm text-[#F3EBE0]/75">
+                <li>
+                  <a href="#ambientes" className="hover:text-[#E8D2A6] transition">
+                    Suítes &amp; Espaços
+                  </a>
+                </li>
+                <li>
+                  <a href="#estrutura" className="hover:text-[#E8D2A6] transition">
+                    O Hotel
+                  </a>
+                </li>
+                <li>
+                  <a href="#comodidades" className="hover:text-[#E8D2A6] transition">
+                    Comodidades
+                  </a>
+                </li>
+                <li>
+                  <a href="#hospedagem" className="hover:text-[#E8D2A6] transition">
+                    Hospedagem
+                  </a>
+                </li>
+                <li>
+                  <a href="#reserva" className="hover:text-[#E8D2A6] transition">
+                    Reserva Direta
+                  </a>
+                </li>
+                <li>
+                  <a href="#localizacao" className="hover:text-[#E8D2A6] transition">
+                    Localização
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Coluna 3: Reputação & Redes */}
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.24em] text-[#C9A468]">
+                Avaliação &amp; Social
+              </p>
+              <div className="mt-3.5 inline-flex items-center gap-2 rounded-sm border border-[#C9A468]/30 bg-[#14070A]/60 px-3.5 py-2">
+                <Star className="h-4 w-4 fill-[#C9A468] text-[#C9A468]" />
+                <span className="text-sm font-semibold text-[#F3EBE0]">4,9</span>
+                <span className="text-xs text-[#F3EBE0]/65">
+                  · 512 avaliações no Google
+                </span>
               </div>
+              <p className="mt-3 text-xs leading-relaxed text-[#F3EBE0]/62">
+                Hotel 4 estrelas · Café da manhã incluso · Estacionamento privativo grátis ·
+                Pet friendly e 100% não fumante.
+              </p>
+              <a
+                href="https://www.instagram.com/hotelmontclar/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#E8D2A6] hover:text-[#F3EBE0] transition"
+              >
+                <Instagram className="h-3.5 w-3.5" />
+                <span>@hotelmontclar</span>
+              </a>
             </div>
           </div>
+        </div>
 
-          {/* 3. Bottom Bar */}
-          <div className="relative z-20 w-full pb-8 px-6 md:px-12 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="text-muted-foreground text-[10px] md:text-xs font-medium tracking-widest uppercase order-2 md:order-1 text-center md:text-left">
+        {/* Barra inferior limpa */}
+        <div className="relative z-10 border-t border-[#C9A468]/15 bg-[#120608]/75">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-5 sm:flex-row sm:px-8 md:px-12">
+            <p className="text-[11px] tracking-[0.14em] uppercase text-[#F3EBE0]/55 text-center sm:text-left">
               © 2026 Hotel Montclar · Imperatriz – MA · Todos os direitos reservados
-            </div>
+            </p>
 
-            <div className="footer-glass-pill px-5 py-2.5 rounded-full flex items-center gap-2 order-1 md:order-2 cursor-default border-border/50">
-              <span className="text-muted-foreground text-[10px] md:text-xs uppercase tracking-widest">
-                Google
-              </span>
-              <span className="text-primary text-xs">★</span>
-              <span className="text-foreground font-semibold text-xs md:text-sm">
-                4,9 · 512 avaliações
-              </span>
-            </div>
-
-            <MagneticButton
-              as="button"
+            <button
               type="button"
               onClick={scrollToTop}
               aria-label="Voltar ao topo"
-              className="w-11 h-11 rounded-full footer-glass-pill flex items-center justify-center text-muted-foreground hover:text-foreground group order-3"
+              className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#E8D2A6] transition hover:text-[#F3EBE0]"
             >
-              <svg
-                className="w-5 h-5 transform group-hover:-translate-y-1.5 transition-transform duration-300"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M5 10l7-7m0 0l7 7m-7-7v18"
-                />
-              </svg>
-            </MagneticButton>
+              <span>Voltar ao topo</span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#C9A468]/45">
+                <ArrowUp className="h-3.5 w-3.5" />
+              </span>
+            </button>
           </div>
-        </footer>
-      </div>
-    </>
+        </div>
+      </footer>
+    </div>
   );
 }
